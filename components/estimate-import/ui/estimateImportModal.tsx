@@ -39,7 +39,13 @@ export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimate
 
     setFile(selectedFile);
     setSelectedSheet('');
-    await loadSheets(selectedFile);
+
+    const isPdf = selectedFile.name.toLowerCase().endsWith('.pdf');
+    if (isPdf) {
+      await parseFile(selectedFile, '');
+    } else {
+      await loadSheets(selectedFile);
+    }
   };
 
   const handleParse = async () => {
@@ -154,7 +160,7 @@ export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimate
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-          <h2 className="text-xl font-semibold text-gray-900">Загрузить смету из Excel</h2>
+          <h2 className="text-xl font-semibold text-gray-900">Импорт сметы</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
@@ -177,11 +183,11 @@ export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimate
           {!preview && (
             <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Выберите файл Excel (.xlsx)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Файл Excel (.xlsx) или PDF</label>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".xlsx"
+                accept=".xlsx,.pdf"
                   onChange={handleFileChange}
                   disabled={loading}
                   className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"

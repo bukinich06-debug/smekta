@@ -16,11 +16,23 @@ interface ISheetsResult {
 export const getEstimateFileSheets = async (
   projectId: number,
   userId: number,
-  fileBuffer: ArrayBuffer
+  fileBuffer: ArrayBuffer,
+  fileType: 'xlsx' | 'pdf'
 ): Promise<ISheetsResult> => {
   if (!(await ownsProject(userId, projectId))) {
     return { ok: false, error: 'Проект не найден' };
   }
+
+  if (fileType === 'pdf') {
+    return {
+      ok: true,
+      data: {
+        sheets: [],
+        defaultSheet: null,
+      },
+    };
+  }
+
   try {
     const result = await readExcelSheets(fileBuffer);
 
