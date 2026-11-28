@@ -186,8 +186,10 @@ const callGrokAPI = async (
 
     try {
       const errorData = await response.json();
-      if (errorData.error && errorData.error.message) {
-        errorText = `ИИ вернул ошибку: ${errorData.error.message}`;
+      if (typeof errorData.error === 'string') {
+        errorText = `ИИ вернул ошибку (HTTP ${status}): ${errorData.error}`;
+      } else if (errorData.error && errorData.error.message) {
+        errorText = `ИИ вернул ошибку (HTTP ${status}): ${errorData.error.message}`;
       }
     } catch {
       // empty
