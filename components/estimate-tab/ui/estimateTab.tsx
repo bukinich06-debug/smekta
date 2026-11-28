@@ -6,6 +6,8 @@ import { useCollapsedSections } from '@/components/shared/hooks/useCollapsedSect
 import { EstimateSection } from './estimateSection';
 import { AddSectionForm } from './addSectionForm';
 import { formatMoney } from '../helpers/formatMoney';
+import { EstimateImportModal } from '@/components/estimate-import';
+import { useBudgetRefetch } from '@/components/client-card/context/budgetRefetchContext';
 
 interface IEstimateTabProps {
   projectId: number;
@@ -17,6 +19,7 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     loading, 
     error, 
     success, 
+    reload,
     addSection, 
     editSection, 
     removeSection, 
@@ -27,7 +30,9 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     toggleStatus, 
     clearMessages 
   } = useEstimate(projectId);
+  const { refetch: refetchBudget } = useBudgetRefetch();
   const [showAddSection, setShowAddSection] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
   const {
     isCollapsed,
     toggleSection,
@@ -65,6 +70,12 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-xl font-semibold text-gray-900">Смета проекта</h2>
         <div className="flex gap-2">
+          <button
+            onClick={() => setShowImportModal(true)}
+            className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+            Загрузить из Excel
+          </button>
           {data && data.sections.length > 0 && (
             <button
               onClick={() => {
@@ -96,6 +107,17 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
             setShowAddSection(false);
           }}
           onCancel={() => setShowAddSection(false)}
+        />
+      )}
+
+      {showImportModal && (
+        <EstimateImportModal
+          projectId={projectId}
+          onClose={() => setShowImportModal(false)}
+          onSuccess={async () => {
+            await reload();
+            refetchBudget();
+          }}
         />
       )}
 

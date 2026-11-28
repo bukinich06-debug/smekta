@@ -241,6 +241,7 @@ export const useEstimate = (projectId: number) => {
     loading,
     error,
     success,
+    reload: load,
     addSection,
     editSection,
     removeSection,
