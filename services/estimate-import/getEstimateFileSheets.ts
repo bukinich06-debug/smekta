@@ -1,5 +1,6 @@
-'use server';
+import 'server-only';
 
+import { ownsProject } from '@/services/clients/helpers/assertProjectManager';
 import { readExcelSheets } from '@/infrastructure/excel/excelReader';
 import type { ISheetInfo } from '@/domain/estimate-import';
 
@@ -12,7 +13,14 @@ interface ISheetsResult {
   error?: string;
 }
 
-export const getEstimateFileSheets = async (fileBuffer: Buffer): Promise<ISheetsResult> => {
+export const getEstimateFileSheets = async (
+  projectId: number,
+  userId: number,
+  fileBuffer: ArrayBuffer
+): Promise<ISheetsResult> => {
+  if (!(await ownsProject(userId, projectId))) {
+    return { ok: false, error: 'Проект не найден' };
+  }
   try {
     const result = await readExcelSheets(fileBuffer);
 

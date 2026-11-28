@@ -1,4 +1,9 @@
-import type { IEstimateDocumentParser, IEstimateDocumentParserInput, IParsedEstimateDraft } from '@/domain/estimate-import';
+import type {
+  IEstimateDocumentParser,
+  IEstimateDocumentParserInput,
+  IParsedEstimateDraft,
+  IParsedEstimateSection,
+} from '@/domain/estimate-import';
 import { validateGrokResponse } from './validation';
 
 const XAI_API_URL = 'https://api.x.ai/v1/chat/completions';
@@ -71,13 +76,15 @@ const schema = {
                 unitPrice: { type: ['number', 'null'] },
                 comment: { type: ['string', 'null'] },
                 confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
-                warning: { type: 'string' },
+                warning: { type: ['string', 'null'] },
               },
-              required: ['name', 'unit'],
+              required: ['name', 'unit', 'quantity', 'unitPrice', 'comment', 'confidence', 'warning'],
+              additionalProperties: false,
             },
           },
         },
         required: ['name', 'items'],
+        additionalProperties: false,
       },
     },
     warnings: {
@@ -85,7 +92,133 @@ const schema = {
       items: { type: 'string' },
     },
   },
-  required: ['sections'],
+  required: ['sections', 'warnings'],
+  additionalProperties: false,
+};
+
+const CHUNK_SIZE = 120;
+
+const chunkRows = (
+  rows: (string | number | null)[][],
+  chunkSize: number
+): Array<{ rows: (string | number | null)[][]; headerRows: (string | number | null)[][]; lastSection: string | null }> => {
+  if (rows.length <= chunkSize) {
+    return [{ rows, headerRows: [], lastSection: null }];
+  }
+
+  const chunks: Array<{ rows: (string | number | null)[][]; headerRows: (string | number | null)[][]; lastSection: string | null }> = [];
+  const headerRows = rows.slice(0, Math.min(3, rows.length));
+  let lastSection: string | null = null;
+
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const chunkRows = rows.slice(i, i + chunkSize);
+    chunks.push({
+      rows: chunkRows,
+      headerRows: i > 0 ? headerRows : [],
+      lastSection,
+    });
+
+    for (let j = chunkRows.length - 1; j >= 0; j--) {
+      const row = chunkRows[j];
+      const firstCell = row[0];
+      if (typeof firstCell === 'string' && firstCell.match(/^\d+\./)) {
+        lastSection = firstCell;
+        break;
+      }
+    }
+  }
+
+  return chunks;
+};
+
+const callGrokAPI = async (
+  apiKey: string,
+  modelName: string,
+  sheetName: string,
+  rows: (string | number | null)[][],
+  context?: string
+): Promise<unknown> => {
+  const prompt = buildPrompt(sheetName, rows) + (context ? `\n\nКонтекст: ${context}` : '');
+
+  const requestBody = {
+    model: modelName,
+    messages: [
+      {
+        role: 'user',
+        content: prompt,
+      },
+    ],
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        name: 'estimate_parse',
+        strict: true,
+        schema,
+      },
+    },
+  };
+
+  const response = await fetch(XAI_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify(requestBody),
+  });
+
+  if (!response.ok) {
+    const status = response.status;
+    let errorText = `ИИ вернул ошибку (HTTP ${status})`;
+
+    try {
+      const errorData = await response.json();
+      if (errorData.error && errorData.error.message) {
+        errorText = `ИИ вернул ошибку: ${errorData.error.message}`;
+      }
+    } catch {
+      // empty
+    }
+
+    throw new Error(errorText);
+  }
+
+  const data = await response.json();
+
+  if (!data.choices || !data.choices[0] || !data.choices[0].message || !data.choices[0].message.content) {
+    throw new Error('ИИ вернул пустой ответ');
+  }
+
+  const content = data.choices[0].message.content;
+
+  try {
+    return JSON.parse(content);
+  } catch {
+    throw new Error('ИИ вернул некорректный JSON');
+  }
+};
+
+const mergeDrafts = (drafts: IParsedEstimateDraft[]): IParsedEstimateDraft => {
+  const mergedSections: IParsedEstimateSection[] = [];
+  const allWarnings: string[] = [];
+
+  for (const draft of drafts) {
+    allWarnings.push(...draft.warnings);
+
+    for (const section of draft.sections) {
+      const existing = mergedSections.find((s) => s.name === section.name);
+      if (existing) {
+        existing.items.push(...section.items);
+      } else {
+        mergedSections.push({ ...section });
+      }
+    }
+  }
+
+  return {
+    sections: mergedSections,
+    warnings: allWarnings,
+  };
 };
 
 export const createGrokParser = (apiKey: string, model?: string): IEstimateDocumentParser => {
@@ -93,67 +226,22 @@ export const createGrokParser = (apiKey: string, model?: string): IEstimateDocum
 
   return {
     async parse(input: IEstimateDocumentParserInput): Promise<IParsedEstimateDraft> {
-      const prompt = buildPrompt(input.sheetName, input.rows);
+      const chunks = chunkRows(input.rows, CHUNK_SIZE);
 
-      const requestBody = {
-        model: modelName,
-        messages: [
-          {
-            role: 'user',
-            content: prompt,
-          },
-        ],
-        response_format: {
-          type: 'json_schema',
-          json_schema: {
-            name: 'estimate_parse',
-            strict: true,
-            schema,
-          },
-        },
-      };
+      if (chunks.length === 1) {
+        const parsed = await callGrokAPI(apiKey, modelName, input.sheetName, input.rows);
+        return validateGrokResponse(parsed);
+      }
 
-      const response = await fetch(XAI_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify(requestBody),
+      const promises = chunks.map(async (chunk) => {
+        const context = chunk.lastSection ? `Последний раздел перед этим фрагментом: ${chunk.lastSection}` : '';
+        const combinedRows = [...chunk.headerRows, ...chunk.rows];
+        const parsed = await callGrokAPI(apiKey, modelName, input.sheetName, combinedRows, context);
+        return validateGrokResponse(parsed);
       });
 
-      if (!response.ok) {
-        const status = response.status;
-        let errorText = `ИИ вернул ошибку (HTTP ${status})`;
-
-        try {
-          const errorData = await response.json();
-          if (errorData.error && errorData.error.message) {
-            errorText = `ИИ вернул ошибку: ${errorData.error.message}`;
-          }
-        } catch {
-          // empty
-        }
-
-        throw new Error(errorText);
-      }
-
-      const data = await response.json();
-
-      if (!data.choices || !data.choices[0] || !data.choices[0].message || !data.choices[0].message.content) {
-        throw new Error('ИИ вернул пустой ответ');
-      }
-
-      const content = data.choices[0].message.content;
-      let parsed: unknown;
-
-      try {
-        parsed = JSON.parse(content);
-      } catch {
-        throw new Error('ИИ вернул некорректный JSON');
-      }
-
-      return validateGrokResponse(parsed);
+      const results = await Promise.all(promises);
+      return mergeDrafts(results);
     },
   };
 };

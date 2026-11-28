@@ -1,5 +1,6 @@
-'use server';
+import 'server-only';
 
+import { ownsProject } from '@/services/clients/helpers/assertProjectManager';
 import { readExcelSheet } from '@/infrastructure/excel/excelReader';
 import { createEstimateParser } from '@/infrastructure/ai/parserFactory';
 import type { IEstimateImportPreview } from '@/domain/estimate-import';
@@ -11,9 +12,14 @@ interface IParseResult {
 }
 
 export const parseEstimateFile = async (
-  fileBuffer: Buffer,
+  projectId: number,
+  userId: number,
+  fileBuffer: ArrayBuffer,
   sheetName: string
 ): Promise<IParseResult> => {
+  if (!(await ownsProject(userId, projectId))) {
+    return { ok: false, error: 'Проект не найден' };
+  }
   try {
     const sheetData = await readExcelSheet(fileBuffer, sheetName);
 

@@ -1,10 +1,12 @@
-'use server';
+import 'server-only';
 
+import { ownsProject } from '@/services/clients/helpers/assertProjectManager';
 import { dbClient } from '@/data/shared/dbClient';
 import { validateEstimateImportCommit } from '@/domain/estimate-import';
 import { validateCreateItem } from '@/domain/estimates/validation';
 import type { IEstimateImportCommitInput } from '@/domain/estimate-import';
 import type { ICreateItemInput } from '@/domain/estimates';
+import { revalidatePath } from 'next/cache';
 
 interface ICommitResult {
   ok: boolean;
@@ -13,8 +15,12 @@ interface ICommitResult {
 
 export const commitEstimateImport = async (
   projectId: number,
+  userId: number,
   input: IEstimateImportCommitInput
 ): Promise<ICommitResult> => {
+  if (!(await ownsProject(userId, projectId))) {
+    return { ok: false, error: 'Проект не найден' };
+  }
   const validationError = validateEstimateImportCommit(input);
   if (validationError) return { ok: false, error: validationError };
 
@@ -75,6 +81,7 @@ export const commitEstimateImport = async (
       }
     });
 
+    revalidatePath('/admin/clients/[id]', 'page');
     return { ok: true };
   } catch (error) {
     if (error instanceof Error) {

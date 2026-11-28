@@ -176,12 +176,12 @@ export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimate
 
           {!preview && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Выберите файл (.xlsx, .xls, .csv)</label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".xlsx,.xls,.csv"
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Выберите файл Excel (.xlsx)</label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".xlsx"
                   onChange={handleFileChange}
                   disabled={loading}
                   className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"

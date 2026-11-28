@@ -47,7 +47,7 @@ const validateItem = (item: IGrokParsedItem): IParsedEstimateItem | null => {
     ? item.confidence 
     : 'high';
 
-  const warning = item.warning && typeof item.warning === 'string' ? item.warning : undefined;
+  const warning = item.warning && typeof item.warning === 'string' && item.warning.length > 0 ? item.warning : undefined;
 
   return { name, unit, quantity, unitPrice, comment, confidence, warning };
 };

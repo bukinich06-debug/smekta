@@ -22,7 +22,7 @@ export const POST = async (request: Request, context: IRouteContext) => {
     const body = await request.json();
     const input: IEstimateImportCommitInput = body;
 
-    const result = await commitEstimateImport(id, input);
+    const result = await commitEstimateImport(id, session.user.id, input);
 
     if (!result.ok) {
       return errorResponse(result.error || 'Ошибка при сохранении сметы', 400);

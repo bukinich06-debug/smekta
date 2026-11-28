@@ -5,7 +5,7 @@ import { getEstimateFileSheets } from '@/services/estimate-import/getEstimateFil
 export const runtime = 'nodejs';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = ['.xlsx', '.xls', '.csv'];
+const ALLOWED_EXTENSIONS = ['.xlsx'];
 
 interface IRouteContext {
   params: Promise<{ projectId: string }>;
@@ -36,13 +36,12 @@ export const POST = async (request: Request, context: IRouteContext) => {
     const hasValidExtension = ALLOWED_EXTENSIONS.some((ext) => fileName.endsWith(ext));
 
     if (!hasValidExtension) {
-      return errorResponse('Допустимые форматы файлов: .xlsx, .xls, .csv', 400);
+      return errorResponse('Допустимый формат файла: .xlsx (сохраните файл как Excel Workbook)', 400);
     }
 
     const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
 
-    const result = await getEstimateFileSheets(buffer);
+    const result = await getEstimateFileSheets(id, session.user.id, arrayBuffer);
 
     if (!result.ok) {
       return errorResponse(result.error || 'Ошибка при чтении файла', 400);
