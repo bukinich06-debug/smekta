@@ -9,16 +9,20 @@ import { validateGrokResponse } from './validation';
 const XAI_API_URL = 'https://api.x.ai/v1/chat/completions';
 const XAI_DEFAULT_MODEL = 'grok-4.20-0309-non-reasoning';
 
-const buildPrompt = (sheetName: string, rows: (string | number | null)[][]): string => {
+const buildPrompt = (sheetName: string, rows: (string | number | null)[][], context?: string): string => {
   const tsv = rows
     .map((row, idx) => `${idx}\t${row.map((cell) => (cell === null ? '' : cell)).join('\t')}`)
     .join('\n');
+
+  const contextInstruction = context
+    ? `\n\nВАЖНО: ${context}\nИспользуй название раздела ТОЧНО как оно написано в контексте — не изменяй и не переформулируй его.\n`
+    : '';
 
   return `Ты — помощник для разбора сметы из Excel-файла. 
 
 Файл называется "${sheetName}". Ниже данные в формате TSV (первый столбец — номер строки):
 
-${tsv}
+${tsv}${contextInstruction}
 
 Твоя задача:
 1. Найти разделы сметы (обычно это строки с названием раздела и пустыми ценовыми полями или итогами).
@@ -28,7 +32,8 @@ ${tsv}
 Правила:
 - Пропускай заголовки, итоги, пустые строки.
 - Если количество или цена пусты/нулевые, всё равно включай позицию (установи null для пустых числовых полей).
-- Нормализуй числа: "3 000,50" → 3000.5.
+- Нормализуй числа: "3 000,50" → 3000.5, но строки типа "1." или "1.1" оставляй как есть (это номера).
+- ВСЕГДА используй названия разделов ТОЧНО как они написаны в файле — не изменяй формулировки.
 - Если не уверен в разборе строки, установи "confidence": "low" и добавь "warning".
 - Если файл не похож на смету или ничего не найдено, верни пустой массив разделов и добавь предупреждение в "warnings".
 
@@ -98,6 +103,15 @@ const schema = {
 
 const CHUNK_SIZE = 120;
 
+const extractSectionName = (row: (string | number | null)[]): string | null => {
+  const firstCell = row[0];
+  if (typeof firstCell === 'string' && firstCell.match(/^\d+\./)) {
+    const textCells = row.filter((cell) => typeof cell === 'string' && cell.length > 0);
+    return textCells.join(' ').trim();
+  }
+  return null;
+};
+
 const chunkRows = (
   rows: (string | number | null)[][],
   chunkSize: number
@@ -119,10 +133,9 @@ const chunkRows = (
     });
 
     for (let j = chunkRows.length - 1; j >= 0; j--) {
-      const row = chunkRows[j];
-      const firstCell = row[0];
-      if (typeof firstCell === 'string' && firstCell.match(/^\d+\./)) {
-        lastSection = firstCell;
+      const sectionName = extractSectionName(chunkRows[j]);
+      if (sectionName) {
+        lastSection = sectionName;
         break;
       }
     }
@@ -138,7 +151,7 @@ const callGrokAPI = async (
   rows: (string | number | null)[][],
   context?: string
 ): Promise<unknown> => {
-  const prompt = buildPrompt(sheetName, rows) + (context ? `\n\nКонтекст: ${context}` : '');
+  const prompt = buildPrompt(sheetName, rows, context);
 
   const requestBody = {
     model: modelName,
@@ -234,7 +247,9 @@ export const createGrokParser = (apiKey: string, model?: string): IEstimateDocum
       }
 
       const promises = chunks.map(async (chunk) => {
-        const context = chunk.lastSection ? `Последний раздел перед этим фрагментом: ${chunk.lastSection}` : '';
+        const context = chunk.lastSection
+          ? `Строки до первого заголовка раздела в этом фрагменте относятся к разделу: "${chunk.lastSection}". Используй это название ТОЧНО как написано.`
+          : '';
         const combinedRows = [...chunk.headerRows, ...chunk.rows];
         const parsed = await callGrokAPI(apiKey, modelName, input.sheetName, combinedRows, context);
         return validateGrokResponse(parsed);

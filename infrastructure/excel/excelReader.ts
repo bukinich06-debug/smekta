@@ -103,15 +103,13 @@ export const readExcelSheet = async (fileBuffer: ArrayBuffer, sheetName: string)
 
     for (let col = 1; col <= columnCount; col++) {
       const cell = row.getCell(col);
-      let value = getCellValue(cell);
+      const value = getCellValue(cell);
 
       if (typeof value === 'string') {
-        value = value.trim();
-        const num = parseFloat(value.replace(/\s/g, '').replace(',', '.'));
-        if (!isNaN(num) && value.match(/^[\d\s,.]+$/)) value = num;
+        cells.push(value.trim());
+      } else {
+        cells.push(value);
       }
-
-      cells.push(value);
     }
 
     rawRows.push(cells);

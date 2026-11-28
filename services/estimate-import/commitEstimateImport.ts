@@ -21,65 +21,77 @@ export const commitEstimateImport = async (
   if (!(await ownsProject(userId, projectId))) {
     return { ok: false, error: 'Проект не найден' };
   }
+
   const validationError = validateEstimateImportCommit(input);
   if (validationError) return { ok: false, error: validationError };
 
+  for (const sectionData of input.sections) {
+    for (const itemData of sectionData.items) {
+      const itemInput: ICreateItemInput = {
+        sectionId: 0,
+        name: itemData.name,
+        unit: itemData.unit,
+        quantity: itemData.quantity,
+        unitPrice: itemData.unitPrice,
+        comment: itemData.comment || undefined,
+        status: 'DRAFT',
+        isVisibleToClient: true,
+      };
+
+      const itemValidationError = validateCreateItem(itemInput);
+      if (itemValidationError) {
+        return {
+          ok: false,
+          error: `Ошибка валидации позиции "${itemData.name}": ${itemValidationError}`,
+        };
+      }
+    }
+  }
+
   try {
-    await dbClient.$transaction(async (tx) => {
-      for (const sectionData of input.sections) {
-        const maxSortOrder = await tx.estimateSection.findFirst({
+    await dbClient.$transaction(
+      async (tx) => {
+        const maxSortOrderRow = await tx.estimateSection.findFirst({
           where: { projectId },
           orderBy: { sortOrder: 'desc' },
           select: { sortOrder: true },
         });
 
-        const sectionSortOrder = maxSortOrder ? maxSortOrder.sortOrder + 1 : 0;
+        let sectionSortOrder = maxSortOrderRow ? maxSortOrderRow.sortOrder + 1 : 0;
 
-        const section = await tx.estimateSection.create({
-          data: {
-            projectId,
-            name: sectionData.name,
-            sortOrder: sectionSortOrder,
-          },
-        });
-
-        let itemSortOrder = 0;
-
-        for (const itemData of sectionData.items) {
-          const itemInput: ICreateItemInput = {
-            sectionId: section.id,
-            name: itemData.name,
-            unit: itemData.unit,
-            quantity: itemData.quantity,
-            unitPrice: itemData.unitPrice,
-            comment: itemData.comment || undefined,
-            status: 'DRAFT',
-            isVisibleToClient: true,
-          };
-
-          const itemValidationError = validateCreateItem(itemInput);
-          if (itemValidationError) {
-            throw new Error(`Ошибка валидации позиции "${itemData.name}": ${itemValidationError}`);
-          }
-
-          await tx.estimateItem.create({
+        for (const sectionData of input.sections) {
+          const section = await tx.estimateSection.create({
             data: {
-              sectionId: section.id,
-              sortOrder: itemSortOrder,
-              name: itemInput.name,
-              unit: itemInput.unit,
-              quantity: itemInput.quantity,
-              unitPrice: itemInput.unitPrice,
-              comment: itemInput.comment || null,
-              status: itemInput.status,
-              isVisibleToClient: itemInput.isVisibleToClient,
+              projectId,
+              name: sectionData.name,
+              sortOrder: sectionSortOrder,
             },
           });
 
-          itemSortOrder++;
+          if (sectionData.items.length > 0) {
+            await tx.estimateItem.createMany({
+              data: sectionData.items.map((itemData, index) => ({
+                sectionId: section.id,
+                sortOrder: index,
+                name: itemData.name,
+                unit: itemData.unit,
+                quantity: itemData.quantity,
+                unitPrice: itemData.unitPrice,
+                comment: itemData.comment || null,
+                status: 'DRAFT' as const,
+                isVisibleToClient: true,
+              })),
+            });
+          }
+
+          sectionSortOrder++;
         }
+      },
+      {
+        timeout: 30000,
+        maxWait: 10000,
       }
-    });
+    );
 
     revalidatePath('/admin/clients/[id]', 'page');
     return { ok: true };
