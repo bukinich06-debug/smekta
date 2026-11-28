@@ -1,5 +1,5 @@
 interface IApiFetchOptions extends RequestInit {
-  body?: string;
+  body?: BodyInit;
 }
 
 export class ApiError extends Error {
@@ -13,10 +13,13 @@ export class ApiError extends Error {
 }
 
 export const apiFetch = async <T = unknown>(url: string, options?: IApiFetchOptions): Promise<T> => {
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    ...options?.headers,
-  };
+  const headers: HeadersInit =
+    options?.body instanceof FormData
+      ? { ...options?.headers }
+      : {
+          'Content-Type': 'application/json',
+          ...options?.headers,
+        };
 
   const response = await fetch(url, {
     ...options,
