@@ -74,7 +74,7 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
             onClick={() => setShowImportModal(true)}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
           >
-            Загрузить из Excel
+            Импорт сметы
           </button>
           {data && data.sections.length > 0 && (
             <button

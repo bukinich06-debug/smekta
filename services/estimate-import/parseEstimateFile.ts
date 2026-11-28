@@ -2,8 +2,9 @@ import 'server-only';
 
 import { ownsProject } from '@/services/clients/helpers/assertProjectManager';
 import { readExcelSheet } from '@/infrastructure/excel/excelReader';
+import { readPdfText } from '@/infrastructure/pdf/pdfReader';
 import { createEstimateParser } from '@/infrastructure/ai/parserFactory';
-import type { IEstimateImportPreview } from '@/domain/estimate-import';
+import type { IEstimateImportPreview, IEstimateDocumentParserInput } from '@/domain/estimate-import';
 
 interface IParseResult {
   ok: boolean;
@@ -15,26 +16,49 @@ export const parseEstimateFile = async (
   projectId: number,
   userId: number,
   fileBuffer: ArrayBuffer,
-  sheetName: string
+  fileType: 'xlsx' | 'pdf',
+  fileName: string,
+  sheetName?: string
 ): Promise<IParseResult> => {
   if (!(await ownsProject(userId, projectId))) {
     return { ok: false, error: 'Проект не найден' };
   }
-  try {
-    const sheetData = await readExcelSheet(fileBuffer, sheetName);
 
-    if (sheetData.rows.length === 0) {
-      return {
-        ok: false,
-        error: 'Выбранный лист пуст',
+  try {
+    let parserInput: IEstimateDocumentParserInput;
+
+    if (fileType === 'xlsx') {
+      if (!sheetName) {
+        return { ok: false, error: 'Не указано название листа' };
+      }
+
+      const sheetData = await readExcelSheet(fileBuffer, sheetName);
+
+      if (sheetData.rows.length === 0) {
+        return { ok: false, error: 'Выбранный лист пуст' };
+      }
+
+      parserInput = {
+        kind: 'table',
+        sheetName: sheetData.sheetName,
+        rows: sheetData.rows,
+      };
+    } else {
+      const pdfData = await readPdfText(fileBuffer);
+
+      if (pdfData.lines.length === 0) {
+        return { ok: false, error: 'PDF не содержит текста' };
+      }
+
+      parserInput = {
+        kind: 'text',
+        fileName,
+        lines: pdfData.lines,
       };
     }
 
     const parser = createEstimateParser();
-    const draft = await parser.parse({
-      sheetName: sheetData.sheetName,
-      rows: sheetData.rows,
-    });
+    const draft = await parser.parse(parserInput);
 
     if (draft.sections.length === 0) {
       return {
