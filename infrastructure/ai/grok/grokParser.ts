@@ -2,7 +2,7 @@ import type { IEstimateDocumentParser, IEstimateDocumentParserInput, IParsedEsti
 import { validateGrokResponse } from './validation';
 
 const XAI_API_URL = 'https://api.x.ai/v1/chat/completions';
-const XAI_DEFAULT_MODEL = 'grok-2-1212';
+const XAI_DEFAULT_MODEL = 'grok-4.20-0309-non-reasoning';
 
 const buildPrompt = (sheetName: string, rows: (string | number | null)[][]): string => {
   const tsv = rows
