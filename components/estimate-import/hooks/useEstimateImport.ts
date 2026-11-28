@@ -43,8 +43,7 @@ export const useEstimateImport = (projectId: number): IUseEstimateImportResult =
         `/api/projects/${projectId}/estimate/import/sheets`,
         {
           method: 'POST',
-          body: formData as unknown as string,
-          headers: {},
+          body: formData,
         }
       );
 
@@ -75,8 +74,7 @@ export const useEstimateImport = (projectId: number): IUseEstimateImportResult =
         `/api/projects/${projectId}/estimate/import/parse`,
         {
           method: 'POST',
-          body: formData as unknown as string,
-          headers: {},
+          body: formData,
         }
       );
 
