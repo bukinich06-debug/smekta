@@ -45,8 +45,8 @@ export const computeProjectFinance = (
   }
 
   const estimateBase = sumEstimate(input.estimateSections, clientVisible);
-  const estimateDiscountAmount =
-    discountPercent !== null && discountPercent > 0 ? roundMoney((estimateBase * discountPercent) / 100) : 0;
+  const activeDiscount = discountPercent !== null && discountPercent > 0 ? discountPercent : null;
+  const estimateDiscountAmount = activeDiscount !== null ? roundMoney((estimateBase * activeDiscount) / 100) : 0;
   const estimateDiscounted = roundMoney(estimateBase - estimateDiscountAmount);
   const extraWorksTotal = roundMoney(budgetExtra);
   const estimateTotal = roundMoney(estimateDiscounted + extraWorksTotal);
@@ -112,6 +112,7 @@ export const computeProjectFinance = (
 
   return {
     estimateBase,
+    estimateDiscountPercent: activeDiscount,
     estimateDiscount: estimateDiscountAmount,
     estimateDiscounted,
     extraWorksTotal,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useEstimate } from '../hooks/useEstimate';
 import { useEstimateDiscount } from '../hooks/useEstimateDiscount';
 import { useCollapsedSections } from '@/components/shared/hooks/useCollapsedSections';
@@ -45,22 +45,26 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
   } = useCollapsedSections(projectId);
 
   const { saving: discountSaving, error: discountError, success: discountSuccess, saveDiscount } = useEstimateDiscount(projectId);
-  const [discountInput, setDiscountInput] = useState<string>('');
-  const discountInputRef = useRef<HTMLInputElement>(null);
+  const [discountInput, setDiscountInput] = useState<string | null>(null);
+
+  const discountValue =
+    discountInput !== null ? discountInput : data?.discountPercent != null ? String(data.discountPercent) : '';
 
   const handleDiscountSave = async () => {
-    const value = discountInput.trim();
-    const percent = value === '' ? null : parseFloat(value);
+    const value = discountValue.trim();
+    const percent = value === '' || value === '0' ? null : parseFloat(value);
 
     if (percent !== null && (isNaN(percent) || percent < 0 || percent > 100)) {
       return;
     }
 
+    const current = data?.discountPercent ?? null;
+    if (percent === current || (percent === null && (current === null || current === 0))) return;
+
     await saveDiscount(percent);
-    if (percent !== null) {
-      await reload();
-      refetchBudget();
-    }
+    setDiscountInput(null);
+    await reload();
+    refetchBudget();
   };
 
   if (loading) {
@@ -173,20 +177,17 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
               <label className="text-sm font-medium text-gray-700">Скидка, %:</label>
               <div className="flex items-center gap-2">
                 <input
-                  ref={discountInputRef}
                   type="number"
                   min="0"
                   max="100"
                   step="0.01"
-                  value={discountInput}
+                  value={discountValue}
                   onChange={(e) => setDiscountInput(e.target.value)}
                   onBlur={handleDiscountSave}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.currentTarget.blur();
-                    }
+                    if (e.key === 'Enter') e.currentTarget.blur();
                   }}
-                  placeholder={data.discountPercent?.toString() || '0'}
+                  placeholder="0"
                   disabled={discountSaving}
                   className="w-24 px-2 py-1 border border-gray-300 rounded text-sm disabled:bg-gray-100"
                 />

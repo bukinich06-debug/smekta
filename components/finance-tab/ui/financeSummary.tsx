@@ -8,7 +8,7 @@ interface IFinanceSummaryProps {
 }
 
 export const FinanceSummary = ({ summary, showStillNeeded }: IFinanceSummaryProps) => {
-  const hasDiscount = summary.estimateDiscount > 0;
+  const hasDiscount = summary.estimateDiscountPercent !== null && summary.estimateDiscountPercent > 0;
 
   return (
     <div className="mb-6">
@@ -29,7 +29,7 @@ export const FinanceSummary = ({ summary, showStillNeeded }: IFinanceSummaryProp
               <p className="text-sm text-gray-500">
                 <Tooltip content="Скидка применяется только к смете, не к допработам">
                   <span className="border-b border-dotted border-gray-400">
-                    Скидка {((summary.estimateDiscount / summary.estimateBase) * 100).toFixed(2)}%
+                    Скидка {summary.estimateDiscountPercent}%
                   </span>
                 </Tooltip>
               </p>

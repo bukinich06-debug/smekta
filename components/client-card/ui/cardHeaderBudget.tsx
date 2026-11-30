@@ -3,10 +3,10 @@ import { CardHeaderSection, CardHeaderField } from './cardHeaderSection';
 
 interface ICardHeaderBudgetProps {
   estimateBase: number;
+  estimateDiscountPercent: number | null;
   estimateDiscount: number;
   estimateDiscounted: number;
   extraWorksTotal: number;
-  estimateTotal: number;
   receivedTotal: number;
   masteredTotal: number;
   balanceOnHand: number;
@@ -18,10 +18,10 @@ interface ICardHeaderBudgetProps {
 
 export const CardHeaderBudget = ({
   estimateBase,
+  estimateDiscountPercent,
   estimateDiscount,
   estimateDiscounted,
   extraWorksTotal,
-  estimateTotal,
   receivedTotal,
   masteredTotal,
   balanceOnHand,
@@ -41,6 +41,16 @@ export const CardHeaderBudget = ({
             </div>
             <div>
               <div className="h-4 w-20 bg-gray-200 rounded mb-1"></div>
+              <div className="h-5 w-28 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <div className="h-4 w-28 bg-gray-200 rounded mb-1"></div>
+              <div className="h-5 w-28 bg-gray-200 rounded"></div>
+            </div>
+            <div>
+              <div className="h-4 w-24 bg-gray-200 rounded mb-1"></div>
               <div className="h-5 w-28 bg-gray-200 rounded"></div>
             </div>
           </div>
@@ -77,24 +87,26 @@ export const CardHeaderBudget = ({
     );
   }
 
-  const hasDiscount = estimateDiscount > 0;
+  const hasDiscount = estimateDiscountPercent !== null && estimateDiscountPercent > 0;
 
   return (
     <CardHeaderSection title="Бюджет">
       <div className="space-y-4">
-        <div className={hasDiscount ? 'grid grid-cols-2 gap-4' : 'grid grid-cols-2 gap-4'}>
+        <div className="grid grid-cols-2 gap-4">
           <CardHeaderField label="Смета" hint="Сумма позиций сметы без допработ и без скидки">
             {formatMoney(estimateBase)}
           </CardHeaderField>
           {hasDiscount ? (
             <CardHeaderField
-              label={`Скидка ${((estimateDiscount / estimateBase) * 100).toFixed(2)}%`}
+              label={`Скидка ${estimateDiscountPercent}%`}
               hint="Скидка применяется только к смете, не к допработам"
             >
               <span className="text-green-600">−{formatMoney(estimateDiscount)}</span>
             </CardHeaderField>
           ) : (
-            <CardHeaderField label="Освоено">{formatMoney(masteredTotal)}</CardHeaderField>
+            <CardHeaderField label="Допработы" hint="Согласованные и выполненные допработы, включённые в общий бюджет">
+              {formatMoney(extraWorksTotal)}
+            </CardHeaderField>
           )}
         </div>
 
@@ -110,12 +122,7 @@ export const CardHeaderBudget = ({
         )}
 
         <div className="grid grid-cols-2 gap-4">
-          {!hasDiscount && (
-            <CardHeaderField label="Допработы" hint="Согласованные и выполненные допработы, включённые в общий бюджет">
-              {formatMoney(extraWorksTotal)}
-            </CardHeaderField>
-          )}
-          {hasDiscount && <CardHeaderField label="Освоено">{formatMoney(masteredTotal)}</CardHeaderField>}
+          <CardHeaderField label="Освоено">{formatMoney(masteredTotal)}</CardHeaderField>
           <CardHeaderField label="Поступило">
             <span className="text-green-600">{formatMoney(receivedTotal)}</span>
           </CardHeaderField>

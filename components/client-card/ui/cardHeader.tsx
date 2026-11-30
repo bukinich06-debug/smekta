@@ -10,6 +10,7 @@ type ICardHeaderRole = 'admin' | 'client';
 
 interface IBudgetData {
   estimateBase: number;
+  estimateDiscountPercent: number | null;
   estimateDiscount: number;
   estimateDiscounted: number;
   extraWorksTotal: number;
@@ -86,6 +87,7 @@ export const CardHeader = ({
   const financeData = hasServerFinanceData
     ? {
         estimateBase: data.estimateBase ?? 0,
+        estimateDiscountPercent: data.estimateDiscountPercent ?? null,
         estimateDiscount: data.estimateDiscount ?? 0,
         estimateDiscounted: data.estimateDiscounted ?? 0,
         extraWorksTotal: data.extraWorksTotal ?? 0,
@@ -106,10 +108,10 @@ export const CardHeader = ({
         {role === 'admin' && <CustomerBlock data={data} />}
         <CardHeaderBudget
           estimateBase={financeData?.estimateBase ?? 0}
+          estimateDiscountPercent={financeData?.estimateDiscountPercent ?? null}
           estimateDiscount={financeData?.estimateDiscount ?? 0}
           estimateDiscounted={financeData?.estimateDiscounted ?? 0}
           extraWorksTotal={financeData?.extraWorksTotal ?? 0}
-          estimateTotal={financeData?.estimateTotal ?? 0}
           receivedTotal={financeData?.receivedTotal ?? 0}
           masteredTotal={financeData?.masteredTotal ?? 0}
           balanceOnHand={financeData?.balanceOnHand ?? 0}

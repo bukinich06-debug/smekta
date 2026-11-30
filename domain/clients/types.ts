@@ -75,6 +75,7 @@ export interface IClientCardDetails extends IClient {
   project: IProject | null;
   manager: IProjectManager | null;
   estimateBase: number | null;
+  estimateDiscountPercent: number | null;
   estimateDiscount: number | null;
   estimateDiscounted: number | null;
   extraWorksTotal: number | null;

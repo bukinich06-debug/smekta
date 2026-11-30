@@ -179,6 +179,7 @@ export const clientRepository: IClientRepository = {
           }
         : null,
       estimateBase: finance?.estimateBase ?? 0,
+      estimateDiscountPercent: finance?.estimateDiscountPercent ?? null,
       estimateDiscount: finance?.estimateDiscount ?? 0,
       estimateDiscounted: finance?.estimateDiscounted ?? 0,
       extraWorksTotal: finance?.extraWorksTotal ?? 0,
@@ -317,6 +318,7 @@ export const clientRepository: IClientRepository = {
           }
         : null,
       estimateBase: null,
+      estimateDiscountPercent: null,
       estimateDiscount: null,
       estimateDiscounted: null,
       extraWorksTotal: null,
