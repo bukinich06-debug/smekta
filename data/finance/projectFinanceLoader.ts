@@ -38,6 +38,7 @@ export const projectFinanceQueryInclude = {
 };
 
 type IProjectFinanceRow = {
+  estimateDiscountPercent: { toString(): string } | null;
   estimateSections: {
     items: {
       quantity: { toString(): string };
@@ -153,7 +154,8 @@ export const mapProjectToFinanceInput = (project: IProjectFinanceRow): IProjectF
 
 export const computeSummaryFromProject = (project: IProjectFinanceRow, clientVisible = false): IProjectFinanceSummary => {
   const input = mapProjectToFinanceInput(project);
-  return computeProjectFinance(input, clientVisible);
+  const discountPercent = project.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+  return computeProjectFinance(input, clientVisible, discountPercent);
 };
 
 export const buildFinanceViewFromProject = (
@@ -162,7 +164,8 @@ export const buildFinanceViewFromProject = (
   clientVisible = false
 ) => {
   const input = mapProjectToFinanceInput(project);
-  const summary = computeProjectFinance(input, clientVisible);
+  const discountPercent = project.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+  const summary = computeProjectFinance(input, clientVisible, discountPercent);
   const { ledger, dueExtraWorks, pendingExtraWorks } = buildFinanceLedger(input, ledgerOptions);
 
   return { input, summary, ledger, dueExtraWorks, pendingExtraWorks, project };
