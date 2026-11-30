@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useEstimate } from '../hooks/useEstimate';
+import { useEstimateDiscount } from '../hooks/useEstimateDiscount';
 import { useCollapsedSections } from '@/components/shared/hooks/useCollapsedSections';
 import { EstimateSection } from './estimateSection';
 import { AddSectionForm } from './addSectionForm';
@@ -42,6 +43,25 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     allCollapsed,
     hydrated,
   } = useCollapsedSections(projectId);
+
+  const { saving: discountSaving, error: discountError, success: discountSuccess, saveDiscount } = useEstimateDiscount(projectId);
+  const [discountInput, setDiscountInput] = useState<string>('');
+  const discountInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDiscountSave = async () => {
+    const value = discountInput.trim();
+    const percent = value === '' ? null : parseFloat(value);
+
+    if (percent !== null && (isNaN(percent) || percent < 0 || percent > 100)) {
+      return;
+    }
+
+    await saveDiscount(percent);
+    if (percent !== null) {
+      await reload();
+      refetchBudget();
+    }
+  };
 
   if (loading) {
     return (
@@ -147,20 +167,72 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
       ))}
 
       {data && data.sections.length > 0 && (
-        <div className="mt-6 space-y-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex justify-between items-center">
-              <span className="text-lg font-bold text-gray-900">Итого по смете:</span>
-              <span className="text-2xl font-bold text-blue-600">{formatMoney(data.total)}</span>
+        <div className="mt-6 space-y-4">
+          <div className="bg-gray-50 border border-gray-300 rounded-lg p-4">
+            <div className="flex items-center gap-4">
+              <label className="text-sm font-medium text-gray-700">Скидка, %:</label>
+              <div className="flex items-center gap-2">
+                <input
+                  ref={discountInputRef}
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={discountInput}
+                  onChange={(e) => setDiscountInput(e.target.value)}
+                  onBlur={handleDiscountSave}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  placeholder={data.discountPercent?.toString() || '0'}
+                  disabled={discountSaving}
+                  className="w-24 px-2 py-1 border border-gray-300 rounded text-sm disabled:bg-gray-100"
+                />
+                {discountSuccess && <span className="text-green-600 text-sm">✓ Сохранено</span>}
+                {discountError && <span className="text-red-600 text-sm">{discountError}</span>}
+              </div>
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex justify-between items-center">
+                <span className="text-lg font-semibold text-gray-900">Итого:</span>
+                <span className="text-xl font-bold text-blue-600">{formatMoney(data.total)}</span>
+              </div>
+            </div>
+
+            {data.discountPercent && data.discountPercent > 0 && (
+              <>
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-base font-medium text-gray-900">
+                      Скидка {data.discountPercent}%:
+                    </span>
+                    <span className="text-lg font-bold text-green-600">−{formatMoney(data.discountAmount)}</span>
+                  </div>
+                </div>
+
+                <div className="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                  <div className="flex justify-between items-center">
+                    <span className="text-lg font-bold text-gray-900">Итого со скидкой:</span>
+                    <span className="text-2xl font-bold text-blue-700">{formatMoney(data.totalAfterDiscount)}</span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
           
           {data.hiddenTotal > 0 && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 pt-2">
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium text-gray-900">Для заказчика:</span>
-                  <span className="text-xl font-bold text-blue-600">{formatMoney(data.visibleTotal)}</span>
+                  <span className="text-xl font-bold text-blue-600">
+                    {formatMoney(data.discountPercent && data.discountPercent > 0 ? data.visibleTotalAfterDiscount : data.visibleTotal)}
+                  </span>
                 </div>
               </div>
               

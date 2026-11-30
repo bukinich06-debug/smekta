@@ -14,6 +14,7 @@ export interface IAdminStatsProjectRow {
   name: string;
   clientFullName: string;
   status: ProjectStatus;
+  estimateDiscountPercent: { toString(): string } | null;
   financeInput: IProjectFinanceInput;
 }
 

@@ -54,6 +54,7 @@ export const statsRepository: IStatsRepository = {
       name: project.name,
       clientFullName: project.client.fullName,
       status: project.status,
+      estimateDiscountPercent: project.estimateDiscountPercent,
       financeInput: mapProjectToFinanceInput(project),
     }));
 

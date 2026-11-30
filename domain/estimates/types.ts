@@ -33,6 +33,10 @@ export interface IProjectEstimate {
   total: number;
   visibleTotal: number;
   hiddenTotal: number;
+  discountPercent: number | null;
+  discountAmount: number;
+  totalAfterDiscount: number;
+  visibleTotalAfterDiscount: number;
 }
 
 export interface IClientEstimateItem {
@@ -56,6 +60,9 @@ export interface IClientProjectEstimate {
   projectId: number;
   sections: IClientEstimateSectionWithItems[];
   total: number;
+  discountPercent: number | null;
+  discountAmount: number;
+  totalAfterDiscount: number;
 }
 
 export interface ICreateSectionInput {

@@ -3,6 +3,10 @@ import { apiFetch } from '@/components/shared/api';
 import type { IProjectFinance } from '@/domain/finance';
 
 interface IBudgetData {
+  estimateBase: number;
+  estimateDiscount: number;
+  estimateDiscounted: number;
+  extraWorksTotal: number;
   estimateTotal: number;
   receivedTotal: number;
   masteredTotal: number;

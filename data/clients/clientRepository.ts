@@ -178,6 +178,10 @@ export const clientRepository: IClientRepository = {
             updatedAt: project.updatedAt,
           }
         : null,
+      estimateBase: finance?.estimateBase ?? 0,
+      estimateDiscount: finance?.estimateDiscount ?? 0,
+      estimateDiscounted: finance?.estimateDiscounted ?? 0,
+      extraWorksTotal: finance?.extraWorksTotal ?? 0,
       estimateTotal: finance?.estimateTotal ?? 0,
       receivedTotal: finance?.receivedTotal ?? 0,
       masteredTotal: finance?.masteredTotal ?? 0,
@@ -312,6 +316,10 @@ export const clientRepository: IClientRepository = {
             updatedAt: project.updatedAt,
           }
         : null,
+      estimateBase: null,
+      estimateDiscount: null,
+      estimateDiscounted: null,
+      extraWorksTotal: null,
       estimateTotal: null,
       receivedTotal: null,
       masteredTotal: null,

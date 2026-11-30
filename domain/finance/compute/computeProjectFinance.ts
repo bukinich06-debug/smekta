@@ -15,7 +15,11 @@ const sumEstimate = (sections: IProjectFinanceInput['estimateSections'], clientV
   return roundMoney(sum);
 };
 
-export const computeProjectFinance = (input: IProjectFinanceInput, clientVisible = false): IProjectFinanceSummary => {
+export const computeProjectFinance = (
+  input: IProjectFinanceInput,
+  clientVisible = false,
+  discountPercent: number | null = null
+): IProjectFinanceSummary => {
   let budgetExtra = 0;
   let masteredExtra = 0;
   let dueExtraWithoutBudget = 0;
@@ -40,7 +44,12 @@ export const computeProjectFinance = (input: IProjectFinanceInput, clientVisible
     budgetExtra += getExtraWorkAmount(row.quantity, row.unitPrice);
   }
 
-  const estimateTotal = roundMoney(sumEstimate(input.estimateSections, clientVisible) + budgetExtra);
+  const estimateBase = sumEstimate(input.estimateSections, clientVisible);
+  const estimateDiscountAmount =
+    discountPercent !== null && discountPercent > 0 ? roundMoney((estimateBase * discountPercent) / 100) : 0;
+  const estimateDiscounted = roundMoney(estimateBase - estimateDiscountAmount);
+  const extraWorksTotal = roundMoney(budgetExtra);
+  const estimateTotal = roundMoney(estimateDiscounted + extraWorksTotal);
 
   let worksInflows = 0;
   let materialsInflows = 0;
@@ -102,6 +111,10 @@ export const computeProjectFinance = (input: IProjectFinanceInput, clientVisible
   const stillNeededForWorks = roundMoney(Math.max(0, estimateTotal - roundMoney(worksNetInflows)));
 
   return {
+    estimateBase,
+    estimateDiscount: estimateDiscountAmount,
+    estimateDiscounted,
+    extraWorksTotal,
     estimateTotal,
     receivedTotal: roundMoney(receivedTotal),
     masteredTotal,

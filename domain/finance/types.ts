@@ -70,6 +70,10 @@ export interface IBuildFinanceLedgerOptions {
 }
 
 export interface IProjectFinanceSummary {
+  estimateBase: number;
+  estimateDiscount: number;
+  estimateDiscounted: number;
+  extraWorksTotal: number;
   estimateTotal: number;
   receivedTotal: number;
   masteredTotal: number;

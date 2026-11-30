@@ -55,11 +55,33 @@ export const ClientEstimateTab = ({ data }: IClientEstimateTabProps) => {
       ))}
 
       {data.sections.length > 0 && (
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex justify-between items-center">
-            <span className="text-lg font-bold text-gray-900">Итого по смете:</span>
-            <span className="text-2xl font-bold text-blue-600">{formatMoney(data.total)}</span>
+        <div className="mt-6 space-y-2">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div className="flex justify-between items-center">
+              <span className="text-lg font-semibold text-gray-900">Итого:</span>
+              <span className="text-xl font-bold text-blue-600">{formatMoney(data.total)}</span>
+            </div>
           </div>
+
+          {data.discountPercent && data.discountPercent > 0 && (
+            <>
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-base font-medium text-gray-900">
+                    Скидка {data.discountPercent}%:
+                  </span>
+                  <span className="text-lg font-bold text-green-600">−{formatMoney(data.discountAmount)}</span>
+                </div>
+              </div>
+
+              <div className="bg-blue-100 border border-blue-300 rounded-lg p-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-lg font-bold text-gray-900">Итого со скидкой:</span>
+                  <span className="text-2xl font-bold text-blue-700">{formatMoney(data.totalAfterDiscount)}</span>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

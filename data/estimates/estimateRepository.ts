@@ -53,6 +53,11 @@ export const estimateRepository: IEstimateRepository = {
   },
 
   async getByProjectId(projectId: number): Promise<IProjectEstimate> {
+    const project = await dbClient.project.findUnique({
+      where: { id: projectId },
+      select: { estimateDiscountPercent: true },
+    });
+
     const sections = await dbClient.estimateSection.findMany({
       where: { projectId },
       orderBy: { sortOrder: 'asc' },
@@ -111,16 +116,31 @@ export const estimateRepository: IEstimateRepository = {
       };
     });
 
+    const discountPercent = project?.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+    const discountAmount =
+      discountPercent !== null && discountPercent > 0 ? Math.round((projectTotal * discountPercent) / 100 * 100) / 100 : 0;
+    const visibleDiscountAmount =
+      discountPercent !== null && discountPercent > 0 ? Math.round((projectVisibleTotal * discountPercent) / 100 * 100) / 100 : 0;
+
     return {
       projectId,
       sections: sectionsWithTotals,
       total: projectTotal,
       visibleTotal: projectVisibleTotal,
       hiddenTotal: projectHiddenTotal,
+      discountPercent,
+      discountAmount,
+      totalAfterDiscount: projectTotal - discountAmount,
+      visibleTotalAfterDiscount: projectVisibleTotal - visibleDiscountAmount,
     };
   },
 
   async getClientVisibleByProjectId(projectId: number): Promise<IClientProjectEstimate> {
+    const project = await dbClient.project.findUnique({
+      where: { id: projectId },
+      select: { estimateDiscountPercent: true },
+    });
+
     const sections = await dbClient.estimateSection.findMany({
       where: { projectId },
       orderBy: { sortOrder: 'asc' },
@@ -167,10 +187,17 @@ export const estimateRepository: IEstimateRepository = {
         };
       });
 
+    const discountPercent = project?.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+    const discountAmount =
+      discountPercent !== null && discountPercent > 0 ? Math.round((projectTotal * discountPercent) / 100 * 100) / 100 : 0;
+
     return {
       projectId,
       sections: sectionsWithTotals,
       total: projectTotal,
+      discountPercent,
+      discountAmount,
+      totalAfterDiscount: projectTotal - discountAmount,
     };
   },
 

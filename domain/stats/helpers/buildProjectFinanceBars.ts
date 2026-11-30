@@ -7,7 +7,8 @@ const buildProjectLabel = (project: IAdminStatsProjectRow): string =>
 export const buildProjectFinanceBars = (projects: IAdminStatsProjectRow[]): IAdminStatsProjectFinanceBar[] =>
   projects
     .map((project) => {
-      const summary = computeProjectFinance(project.financeInput);
+      const discountPercent = project.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+      const summary = computeProjectFinance(project.financeInput, false, discountPercent);
 
       return {
         projectId: project.projectId,
