@@ -117,7 +117,8 @@ export const aggregateAdminStats = (
     if (isInProgressStatus(project.status)) activeProjects += 1;
     if (project.status === 'COMPLETED') completedProjects += 1;
 
-    const summary = computeProjectFinance(project.financeInput);
+    const discountPercent = project.estimateDiscountPercent ? parseFloat(project.estimateDiscountPercent.toString()) : null;
+    const summary = computeProjectFinance(project.financeInput, false, discountPercent);
 
     estimateTotal = roundMoney(estimateTotal + summary.estimateTotal);
     balanceOnHand = roundMoney(balanceOnHand + summary.balanceOnHand);

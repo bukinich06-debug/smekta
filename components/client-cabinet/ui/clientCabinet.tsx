@@ -43,6 +43,9 @@ export const ClientCabinet = ({
     projectId: data.project.id,
     sections: [],
     total: 0,
+    discountPercent: null,
+    discountAmount: 0,
+    totalAfterDiscount: 0,
   };
 
   const receiptsData: IProjectReceipts = receipts ?? {

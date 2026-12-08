@@ -216,6 +216,7 @@ model Project {
   tzUpdatedAt     DateTime?     @map("tz_updated_at")
   tzUpdatedById   Int?          @map("tz_updated_by_id")
   tzUpdatedBy     User?         @relation("ProjectTzUpdatedBy", fields: [tzUpdatedById], references: [id], onDelete: SetNull)
+  estimateDiscountPercent Decimal? @db.Decimal(5, 2)
   updatedAt       DateTime      @updatedAt
 
   estimateSections EstimateSection[]
