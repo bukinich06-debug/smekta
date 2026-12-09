@@ -37,7 +37,7 @@ export const ClientEstimateSection = ({
     </div>
 
     {!isCollapsed && (
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto w-full min-w-0 max-w-full">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>

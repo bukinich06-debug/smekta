@@ -172,7 +172,7 @@ export const EstimateSection = ({
               Раздел пока пуст. Добавьте позиции.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto w-full min-w-0 max-w-full">
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>

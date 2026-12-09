@@ -20,8 +20,8 @@ export const ClientsTable = ({ items }: IClientsTableProps) => {
   }
 
   return (
-    <div className="bg-white shadow overflow-hidden rounded-lg">
-      <div className="overflow-x-auto">
+    <div className="bg-white shadow overflow-hidden rounded-lg min-w-0 max-w-full">
+      <div className="overflow-x-auto w-full min-w-0">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>

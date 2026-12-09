@@ -30,15 +30,15 @@ export const PhotoAlbumSection = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <section className="mb-8 last:mb-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h3 className="text-lg font-semibold text-gray-900">{album.label}</h3>
+    <section className="mb-8 last:mb-0 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 min-w-0">
+        <h3 className="text-lg font-semibold text-gray-900 min-w-0 break-words">{album.label}</h3>
         {!readOnly && (
           <>
             <input
               ref={inputRef}
               type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png,image/heic,image/heif"
               multiple
               className="hidden"
               onChange={(e) => {
@@ -50,7 +50,7 @@ export const PhotoAlbumSection = ({
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 text-sm"
+              className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 text-sm shrink-0"
             >
               {uploading ? 'Загрузка…' : 'Загрузить фото'}
             </button>
