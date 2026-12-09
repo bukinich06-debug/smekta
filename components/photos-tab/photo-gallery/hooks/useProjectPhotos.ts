@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { IFile, PhotoAlbum } from '@/domain/files';
 import { MAX_PHOTO_FILE_SIZE_BYTES } from '@/domain/files';
 import { apiFetch } from '@/components/shared/api';
+import { messageForUploadStatus, prepareFileForUpload } from '@/components/shared/files/compressImage';
 
 interface IUseProjectPhotosParams {
   projectId: number;
@@ -79,10 +80,19 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
         return;
       }
 
+      let prepared: File;
+      try {
+        prepared = await prepareFileForUpload(file);
+      } catch (err) {
+        setUploading(false);
+        setError(err instanceof Error ? err.message : 'Файл слишком большой для загрузки');
+        return;
+      }
+
       const formData = new FormData();
       formData.set('projectId', String(projectId));
       formData.set('album', album);
-      formData.set('file', file);
+      formData.set('file', prepared);
 
       try {
         const res = await fetch(`/api/projects/${projectId}/files/photos`, {
@@ -91,12 +101,12 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
         });
 
         if (!res.ok) {
-          let errorMessage = 'Не удалось загрузить фото';
+          let errorMessage = messageForUploadStatus(res.status, 'Не удалось загрузить фото');
           try {
             const errorData = await res.json();
             if (errorData.error) errorMessage = errorData.error;
           } catch {
-            // empty
+            // non-JSON body (e.g. Vercel 413)
           }
           throw new Error(errorMessage);
         }
@@ -106,7 +116,7 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
         return;
       }
     }
-    
+
     setUploading(false);
     await reloadSilently();
   };

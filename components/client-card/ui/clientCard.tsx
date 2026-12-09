@@ -81,9 +81,9 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
 
   return (
     <BudgetRefetchProvider refetch={refetchBudget}>
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <nav className="text-sm text-gray-500">
+      <div className="min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 min-w-0">
+          <nav className="text-sm text-gray-500 min-w-0 break-words">
             <Link href="/admin/clients" className="hover:text-gray-700">
               Заказчики
             </Link>
@@ -93,7 +93,7 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
           {!isEditing && (
             <button
               onClick={startEdit}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0"
             >
               Редактировать
             </button>

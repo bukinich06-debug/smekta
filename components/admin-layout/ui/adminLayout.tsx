@@ -14,11 +14,11 @@ export const AdminLayout = ({ children, userName, onLogout }: IAdminLayoutProps)
   const { items, isActive } = useAdminNav();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
       <nav className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
+          <div className="flex justify-between gap-2 h-16 min-w-0">
+            <div className="flex min-w-0">
               <div className="flex-shrink-0 flex items-center">
                 <span className="text-xl font-semibold text-gray-900">Смета</span>
               </div>
@@ -38,11 +38,11 @@ export const AdminLayout = ({ children, userName, onLogout }: IAdminLayoutProps)
                 ))}
               </div>
             </div>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-700">{userName}</span>
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
+              <span className="text-sm text-gray-700 truncate max-w-[40vw] sm:max-w-none">{userName}</span>
               <button
                 onClick={onLogout}
-                className="text-sm text-gray-500 hover:text-gray-700"
+                className="text-sm text-gray-500 hover:text-gray-700 shrink-0"
               >
                 Выйти
               </button>
@@ -69,7 +69,7 @@ export const AdminLayout = ({ children, userName, onLogout }: IAdminLayoutProps)
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">{children}</main>
+      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 w-full min-w-0">{children}</main>
     </div>
   );
 };

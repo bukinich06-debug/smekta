@@ -26,14 +26,14 @@ export const CardTabs = ({ projectId }: ICardTabsProps) => {
     activeTab !== 'photos';
 
   return (
-    <div className="bg-white shadow rounded-lg">
-      <div className="border-b border-gray-200">
-        <nav className="flex flex-wrap -mb-px">
+    <div className="bg-white shadow rounded-lg min-w-0 max-w-full overflow-hidden">
+      <div className="border-b border-gray-200 min-w-0">
+        <nav className="flex flex-nowrap overflow-x-auto -mb-px">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === tab.id
                   ? 'border-blue-500 text-blue-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -45,7 +45,7 @@ export const CardTabs = ({ projectId }: ICardTabsProps) => {
         </nav>
       </div>
 
-      <div className="p-6">
+      <div className="p-4 sm:p-6 min-w-0">
         {activeTab === 'estimate' && <EstimateTab projectId={projectId} />}
         {activeTab === 'tz' && <AdminTzTab projectId={projectId} />}
         {activeTab === 'receipts' && <ReceiptsTab projectId={projectId} />}

@@ -14,7 +14,7 @@ export const LedgerPanel = ({ ledger, dueExtraWorks, pendingExtraWorks }: ILedge
     {ledger.length === 0 ? (
       <p className="text-sm text-gray-500">Движений пока нет.</p>
     ) : (
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto w-full min-w-0 max-w-full border border-gray-200 rounded-lg">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50">
             <tr>
