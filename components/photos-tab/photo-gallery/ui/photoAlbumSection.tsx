@@ -38,7 +38,7 @@ export const PhotoAlbumSection = ({
             <input
               ref={inputRef}
               type="file"
-              accept=".jpg,.jpeg,.png,image/jpeg,image/png,image/heic,image/heif"
+              accept=".jpg,.jpeg,.png,image/jpeg,image/png"
               multiple
               className="hidden"
               onChange={(e) => {
