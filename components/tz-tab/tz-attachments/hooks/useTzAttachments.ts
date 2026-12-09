@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { IFile } from '@/domain/files';
 import { apiFetch } from '@/components/shared/api';
+import { messageForUploadStatus, prepareFileForUpload } from '@/components/shared/files/compressImage';
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 
@@ -69,8 +70,17 @@ export const useTzAttachments = ({ projectId, readOnly }: IUseTzAttachmentsParam
     setUploading(true);
     setError(null);
 
+    let prepared: File;
+    try {
+      prepared = await prepareFileForUpload(file);
+    } catch (err) {
+      setUploading(false);
+      setError(err instanceof Error ? err.message : 'Файл слишком большой для загрузки');
+      return;
+    }
+
     const formData = new FormData();
-    formData.set('file', file);
+    formData.set('file', prepared);
 
     try {
       const res = await fetch(`/api/projects/${projectId}/files/tz`, {
@@ -79,12 +89,12 @@ export const useTzAttachments = ({ projectId, readOnly }: IUseTzAttachmentsParam
       });
 
       if (!res.ok) {
-        let errorMessage = 'Не удалось загрузить файл';
+        let errorMessage = messageForUploadStatus(res.status, 'Не удалось загрузить файл');
         try {
           const errorData = await res.json();
           if (errorData.error) errorMessage = errorData.error;
         } catch {
-          // empty
+          // non-JSON body (e.g. Vercel 413)
         }
         throw new Error(errorMessage);
       }
@@ -93,7 +103,7 @@ export const useTzAttachments = ({ projectId, readOnly }: IUseTzAttachmentsParam
       setError(err instanceof Error ? err.message : 'Не удалось загрузить файл');
       return;
     }
-    
+
     setUploading(false);
 
     await load();
