@@ -4,6 +4,7 @@ import { useUrlTab } from '@/components/shared/hooks/useUrlTab';
 
 const TABS = [
   { id: 'tz', label: 'ТЗ / Проект' },
+  { id: 'saldo', label: 'Сальдо' },
   { id: 'estimate', label: 'Смета' },
   { id: 'receipts', label: 'Чеки' },
   { id: 'acts', label: 'Акты выполненных работ' },

@@ -8,6 +8,7 @@ import { ExtraWorksTab } from '@/components/extra-works-tab';
 import { ActsTab } from '@/components/acts-tab';
 import { FinanceTab } from '@/components/finance-tab';
 import { AdminPhotosTab } from '@/components/photos-tab';
+import { SaldoTab } from '@/components/saldo-tab';
 
 interface ICardTabsProps {
   projectId: number;
@@ -19,6 +20,7 @@ export const CardTabs = ({ projectId }: ICardTabsProps) => {
   const isPlaceholder =
     activeTab !== 'estimate' &&
     activeTab !== 'tz' &&
+    activeTab !== 'saldo' &&
     activeTab !== 'receipts' &&
     activeTab !== 'extra' &&
     activeTab !== 'acts' &&
@@ -48,6 +50,7 @@ export const CardTabs = ({ projectId }: ICardTabsProps) => {
       <div className="p-4 sm:p-6 min-w-0">
         {activeTab === 'estimate' && <EstimateTab projectId={projectId} />}
         {activeTab === 'tz' && <AdminTzTab projectId={projectId} />}
+        {activeTab === 'saldo' && <SaldoTab projectId={projectId} />}
         {activeTab === 'receipts' && <ReceiptsTab projectId={projectId} />}
         {activeTab === 'extra' && <ExtraWorksTab projectId={projectId} />}
         {activeTab === 'acts' && <ActsTab projectId={projectId} />}
