@@ -38,11 +38,14 @@ const buildLineDiff = (done: boolean, price: number, spent: number, hasExpenses:
   return roundMoney(price - spent);
 };
 
+const countsInTotals = (line: ISaldoLine): boolean => line.done || line.expenses.length > 0;
+
 const blockTotals = (lines: ISaldoLine[]): ISaldoBlockTotals => {
   let price = 0;
   let spent = 0;
 
   for (const line of lines) {
+    if (!countsInTotals(line)) continue;
     price += line.price;
     spent += line.spent;
   }
@@ -58,7 +61,7 @@ const buildSummary = (estimateLines: ISaldoLine[], extraLines: ISaldoLine[], spe
   let receivedDone = 0;
 
   for (const line of [...estimateLines, ...extraLines]) {
-    if (line.done || line.expenses.length > 0) receivedDone += line.price;
+    if (countsInTotals(line)) receivedDone += line.price;
   }
 
   receivedDone = roundMoney(receivedDone);
@@ -105,21 +108,25 @@ export const computeSaldo = (input: IComputeSaldoInput): IProjectSaldo => {
   const extraWorks: ISaldoLine[] = input.extraWorks
     .slice()
     .sort((a, b) => b.date.getTime() - a.date.getTime() || b.id - a.id)
-    .map((work) => {
+    .flatMap((work) => {
       const expenses = mapExpenses(input.expenses, (row) => row.extraWorkId === work.id);
+      if (work.status === 'REJECTED' && expenses.length === 0) return [];
+
       const price = roundMoney(Number(work.quantity) * Number(work.unitPrice));
       const spent = sumSpent(expenses);
       const done = isExtraWorkDone(work.status);
 
-      return {
-        id: work.id,
-        name: work.description,
-        done,
-        price,
-        spent,
-        diff: buildLineDiff(done, price, spent, expenses.length > 0),
-        expenses,
-      };
+      return [
+        {
+          id: work.id,
+          name: work.description,
+          done,
+          price,
+          spent,
+          diff: buildLineDiff(done, price, spent, expenses.length > 0),
+          expenses,
+        },
+      ];
     });
 
   const spentFact = roundMoney(input.expenses.reduce((sum, row) => sum + Number(row.amount), 0));

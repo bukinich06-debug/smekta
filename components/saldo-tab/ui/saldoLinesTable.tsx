@@ -212,7 +212,7 @@ export const SaldoLinesTable = ({
           <tfoot className="bg-gray-50 border-t border-gray-200">
             <tr>
               <td colSpan={2} className="px-3 py-2 text-sm font-semibold text-gray-900">
-                Итого
+                Итого по выполненным
               </td>
               <td className="px-3 py-2 text-sm font-semibold text-right whitespace-nowrap">
                 {formatMoney(totals.price)}
