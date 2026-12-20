@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/authClient';
+import { getAuthErrorMessage } from '@/components/auth/helpers/getAuthErrorMessage';
 
 const isValidCallback = (url: string): boolean => {
   try {
@@ -28,18 +29,22 @@ export const useRegisterForm = () => {
     setIsLoading(true);
 
     try {
-      await authClient.signUp.email({
+      const { error: authError } = await authClient.signUp.email({
         email,
         password,
         name,
       });
 
+      if (authError) {
+        setError(getAuthErrorMessage(authError, 'Ошибка при регистрации'));
+        return;
+      }
+
       const callback = searchParams.get('callback');
       const redirectUrl = callback && isValidCallback(callback) ? callback : '/';
       router.push(redirectUrl);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Ошибка при регистрации';
-      setError(message);
+    } catch {
+      setError('Не удалось связаться с сервером. Попробуйте ещё раз');
     } finally {
       setIsLoading(false);
     }
