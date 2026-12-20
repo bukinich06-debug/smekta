@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/authClient';
+import { getAuthErrorMessage } from '@/components/auth/helpers/getAuthErrorMessage';
 
 const isValidCallback = (url: string): boolean => {
   try {
@@ -27,17 +28,21 @@ export const useLoginForm = () => {
     setIsLoading(true);
 
     try {
-      await authClient.signIn.email({
+      const { error: authError } = await authClient.signIn.email({
         email,
         password,
       });
 
+      if (authError) {
+        setError(getAuthErrorMessage(authError, 'Неверный email или пароль'));
+        return;
+      }
+
       const callback = searchParams.get('callback');
       const redirectUrl = callback && isValidCallback(callback) ? callback : '/';
       router.push(redirectUrl);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Неверный email или пароль';
-      setError(message);
+    } catch {
+      setError('Не удалось связаться с сервером. Попробуйте ещё раз');
     } finally {
       setIsLoading(false);
     }
