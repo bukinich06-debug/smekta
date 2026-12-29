@@ -10,10 +10,10 @@ interface IAdminPageWrapperProps {
 }
 
 export const AdminPageWrapper = ({ children, userName }: IAdminPageWrapperProps) => {
-  const { handleLogout } = useAdminLogout();
+  const { handleLogout, logoutError } = useAdminLogout();
 
   return (
-    <AdminLayout userName={userName} onLogout={handleLogout}>
+    <AdminLayout userName={userName} onLogout={handleLogout} logoutError={logoutError}>
       {children}
     </AdminLayout>
   );

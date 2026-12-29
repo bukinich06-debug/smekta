@@ -33,6 +33,7 @@ export interface IClientRepository {
   create(input: ICreateClientInput, managerId: number): Promise<IClientWithProject>;
   generateInviteToken(clientId: number, token: string): Promise<void>;
   getByInviteToken(token: string): Promise<IClientInviteInfo | null>;
+  getClientIdByUserId(userId: number): Promise<number | null>;
   acceptInvite(token: string, userId: number): Promise<boolean>;
   disconnectLinkedUser(clientId: number): Promise<boolean>;
   getClientProjectId(userId: number): Promise<number | null>;

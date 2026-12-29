@@ -7,19 +7,24 @@ interface IRouteContext {
 }
 
 export const POST = async (request: Request, context: IRouteContext) => {
-  const session = await requireSession();
-  if (session instanceof NextResponse) return session;
+  try {
+    const session = await requireSession();
+    if (session instanceof NextResponse) return session;
 
-  const roleError = requireRole(session, 'CLIENT');
-  if (roleError) return roleError;
+    const roleError = requireRole(session, 'CLIENT');
+    if (roleError) return roleError;
 
-  const { token } = await context.params;
+    const { token } = await context.params;
 
-  const result = await acceptInvite(token, session.user.id);
+    const result = await acceptInvite(token, session.user.id);
 
-  if (!result.success) {
-    return errorResponse(result.error || 'Ошибка принятия инвайта', 400);
+    if (!result.success) {
+      return errorResponse(result.error || 'Ошибка принятия инвайта', 400);
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Ошибка принятия инвайта:', error);
+    return errorResponse('Не удалось принять приглашение', 500);
   }
-
-  return NextResponse.json({ success: true });
 };

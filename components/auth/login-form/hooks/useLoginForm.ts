@@ -34,7 +34,7 @@ export const useLoginForm = () => {
       });
 
       if (authError) {
-        setError(getAuthErrorMessage(authError, 'Неверный email или пароль'));
+        setError(getAuthErrorMessage(authError, 'Не удалось войти. Попробуйте ещё раз'));
         return;
       }
 

@@ -1,16 +1,29 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/authClient';
 
 export const useClientLogout = () => {
   const router = useRouter();
+  const [logoutError, setLogoutError] = useState('');
 
   const handleLogout = async () => {
-    await authClient.signOut();
-    router.push('/login');
-    router.refresh();
+    setLogoutError('');
+
+    try {
+      const { error } = await authClient.signOut();
+      if (error) {
+        setLogoutError('Не удалось выйти. Попробуйте ещё раз');
+        return;
+      }
+
+      router.push('/login');
+      router.refresh();
+    } catch {
+      setLogoutError('Не удалось выйти. Попробуйте ещё раз');
+    }
   };
 
-  return { handleLogout };
+  return { handleLogout, logoutError };
 };
