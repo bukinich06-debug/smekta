@@ -17,6 +17,7 @@ export const formatPdfQty = (value: string | number): string => {
 export const formatPdfDate = (value: Date | string): string => {
   const date = value instanceof Date ? value : new Date(value);
   return new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',

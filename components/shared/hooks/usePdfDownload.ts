@@ -20,6 +20,12 @@ const filenameFromHeader = (header: string | null, fallback: string): string => 
   return fallback;
 };
 
+const isNetworkError = (err: unknown): boolean => {
+  if (!(err instanceof TypeError)) return false;
+  const message = err.message.toLowerCase();
+  return message.includes('failed to fetch') || message.includes('networkerror') || message.includes('load failed');
+};
+
 export const usePdfDownload = () => {
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -33,6 +39,15 @@ export const usePdfDownload = () => {
     try {
       const response = await fetch(url, { method: 'GET', cache: 'no-store' });
 
+      if (response.redirected) {
+        const redirectedToLogin = /\/login(?:\?|$)/.test(new URL(response.url).pathname);
+        throw new Error(
+          redirectedToLogin
+            ? 'Сессия истекла. Обновите страницу и войдите заново'
+            : 'Не удалось сформировать PDF'
+        );
+      }
+
       if (!response.ok) {
         let message = 'Не удалось скачать PDF';
         try {
@@ -42,6 +57,13 @@ export const usePdfDownload = () => {
           // keep default
         }
         throw new Error(message);
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/pdf')) {
+        if (contentType.includes('text/html'))
+          throw new Error('Сессия истекла. Обновите страницу и войдите заново');
+        throw new Error('Не удалось сформировать PDF');
       }
 
       const blob = await response.blob();
@@ -54,10 +76,13 @@ export const usePdfDownload = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(objectUrl);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     } catch (err) {
       setErrorKey(key);
-      setError(err instanceof Error ? err.message : 'Не удалось скачать PDF');
+      if (isNetworkError(err))
+        setError('Не удалось связаться с сервером. Попробуйте ещё раз');
+      else
+        setError(err instanceof Error ? err.message : 'Не удалось скачать PDF');
     } finally {
       setDownloadingKey(null);
     }
