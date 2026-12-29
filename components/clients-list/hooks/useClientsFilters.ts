@@ -24,10 +24,13 @@ export const useClientsFilters = () => {
   const [syncedSearch, setSyncedSearch] = useState(urlSearch);
   const [syncedStatus, setSyncedStatus] = useState(urlStatus);
 
-  if (!isPending && (urlSearch !== syncedSearch || urlStatus !== syncedStatus)) {
+  if (!isPending && urlSearch !== syncedSearch) {
     setSyncedSearch(urlSearch);
-    setSyncedStatus(urlStatus);
     setSearchInput(urlSearch);
+  }
+
+  if (!isPending && urlStatus !== syncedStatus) {
+    setSyncedStatus(urlStatus);
     setStatus(urlStatus);
   }
 
