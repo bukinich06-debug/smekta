@@ -1,47 +1,64 @@
 'use client';
 
 import type { ProjectStatus } from '@prisma/client';
+import type { IAdminStatsProjectOption } from '@/domain/stats';
 import { useStatsFilters } from '../hooks/useStatsFilters';
 
-export const StatsFilters = () => {
+interface IStatsFiltersProps {
+  projects: IAdminStatsProjectOption[];
+}
+
+export const StatsFilters = ({ projects }: IStatsFiltersProps) => {
   const {
     updateFilters,
     isPending,
+    projectId,
+    setProjectId,
     status,
     setStatus,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
+    hasActiveFilters,
   } = useStatsFilters();
 
-  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleProjectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
+    setProjectId(value);
+    updateFilters({ projectId: value || undefined });
+  };
+
+  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value as ProjectStatus | '';
     setStatus(value);
-    updateFilters({ status: value ? (value as ProjectStatus) : undefined });
-  };
-
-  const handleDateFromChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateFrom(e.target.value);
-    updateFilters({ dateFrom: e.target.value || undefined });
-  };
-
-  const handleDateToChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateTo(e.target.value);
-    updateFilters({ dateTo: e.target.value || undefined });
+    updateFilters({ status: value || undefined });
   };
 
   const handleReset = () => {
+    setProjectId('');
     setStatus('');
-    setDateFrom('');
-    setDateTo('');
-    updateFilters({ status: undefined, dateFrom: undefined, dateTo: undefined });
+    updateFilters({ projectId: undefined, status: undefined });
   };
 
   return (
     <div className="bg-white shadow rounded-lg p-4 mb-6 min-w-0">
       <div className="flex flex-col lg:flex-row gap-4 lg:items-end">
-        <div className="w-full lg:w-48">
+        <div className="w-full lg:min-w-0 lg:flex-1">
+          <label htmlFor="stats-project" className="block text-sm font-medium text-gray-700 mb-1">
+            Проект
+          </label>
+          <select
+            id="stats-project"
+            value={projectId}
+            onChange={handleProjectChange}
+            disabled={isPending}
+            className="w-full max-w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+          >
+            <option value="">Все проекты</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>{project.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="w-full lg:w-48 shrink-0">
           <label htmlFor="stats-status" className="block text-sm font-medium text-gray-700 mb-1">
             Статус проекта
           </label>
@@ -59,45 +76,22 @@ export const StatsFilters = () => {
             <option value="COMPLETED">Завершён</option>
           </select>
         </div>
-        <div className="w-full lg:w-44">
-          <label htmlFor="stats-date-from" className="block text-sm font-medium text-gray-700 mb-1">
-            Период с
-          </label>
-          <input
-            type="date"
-            id="stats-date-from"
-            value={dateFrom}
-            onChange={handleDateFromChange}
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={handleReset}
             disabled={isPending}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-          />
-        </div>
-        <div className="w-full lg:w-44">
-          <label htmlFor="stats-date-to" className="block text-sm font-medium text-gray-700 mb-1">
-            Период по
-          </label>
-          <input
-            type="date"
-            id="stats-date-to"
-            value={dateTo}
-            onChange={handleDateToChange}
-            disabled={isPending}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={isPending}
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
-        >
-          {isPending ? 'Обновление...' : 'Сбросить'}
-        </button>
+            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 shrink-0"
+          >
+            {isPending ? 'Обновление...' : 'Сбросить'}
+          </button>
+        )}
+
+        {isPending && !hasActiveFilters && (
+          <p className="text-sm text-gray-500 shrink-0 py-2">Обновление...</p>
+        )}
       </div>
-      <p className="mt-3 text-sm text-gray-500">
-        Период влияет на «Поступило» и «Освоено» (по датам поступлений, подписанных актов, оплат по чекам и
-        выполненных допработ). Остальные показатели — на текущий момент по отфильтрованным проектам.
-      </p>
     </div>
   );
 };

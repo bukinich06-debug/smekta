@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
+import type { ProjectStatus } from '@prisma/client';
 import { requireSession, requireRole, errorResponse } from '@/app/api/shared/guards';
 import { getAdminStats } from '@/services/stats/getAdminStats';
 import type { IAdminStatsFilters } from '@/domain/stats';
+
+const STATUSES = new Set(['PLANNING', 'IN_PROGRESS', 'PAUSED', 'COMPLETED']);
 
 export const GET = async (request: Request) => {
   const session = await requireSession();
@@ -11,9 +14,21 @@ export const GET = async (request: Request) => {
   if (roleError) return roleError;
 
   const url = new URL(request.url);
-  const clientId = url.searchParams.get('clientId');
+  const projectIdRaw = url.searchParams.get('projectId');
+  const statusRaw = url.searchParams.get('status');
 
   const filters: IAdminStatsFilters = {};
+
+  if (projectIdRaw) {
+    const projectId = parseInt(projectIdRaw, 10);
+    if (Number.isNaN(projectId)) return errorResponse('Неверный ID проекта', 400);
+    filters.projectId = projectId;
+  }
+
+  if (statusRaw) {
+    if (!STATUSES.has(statusRaw)) return errorResponse('Неверный статус проекта', 400);
+    filters.status = statusRaw as ProjectStatus;
+  }
 
   const result = await getAdminStats(filters, session.user.id);
   if (!result.ok) return errorResponse(result.error || 'Не удалось загрузить статистику', 400);

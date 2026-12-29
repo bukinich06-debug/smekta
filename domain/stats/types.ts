@@ -1,83 +1,75 @@
-import type { ActivityAction, ProjectStatus } from '@prisma/client';
-import type { IProjectFinanceInput } from '@/domain/finance';
+import type { ProjectStatus } from '@prisma/client';
 
 export interface IAdminStatsFilters {
+  projectId?: number;
   status?: ProjectStatus;
-  dateFrom?: Date;
-  dateTo?: Date;
 }
 
-export interface IAdminStatsProjectRow {
-  projectId: number;
-  clientId: number;
-  number: string;
-  name: string;
-  clientFullName: string;
-  status: ProjectStatus;
-  estimateDiscountPercent: { toString(): string } | null;
-  financeInput: IProjectFinanceInput;
-}
-
-export interface IAdminStatsMonthlyPoint {
-  monthKey: string;
-  monthLabel: string;
-  received: number;
-  mastered: number;
-}
-
-export interface IAdminStatsProjectFinanceBar {
-  projectId: number;
+export interface IAdminStatsProjectOption {
+  id: number;
   clientId: number;
   label: string;
-  balanceOnHand: number;
-  dueNow: number;
 }
 
-export interface IAdminStatsReceiptRow {
-  amountDue: string;
-  paid: number;
+export interface IAdminStatsSummary {
+  earnedTotal: number;
+  spentTotal: number;
+  profitTotal: number;
+  marginPercent: number | null;
 }
 
-export interface IAdminStatsKpi {
-  totalProjects: number;
-  activeProjects: number;
-  completedProjects: number;
-  estimateTotal: number;
-  receivedTotal: number;
-  masteredTotal: number;
-  balanceOnHand: number;
-  dueNow: number;
-  unpaidReceiptsCount: number;
-  completedExtraWorksVolume: number;
-  periodAppliedToMoney: boolean;
+export interface IAdminStatsSectionRow {
+  name: string;
+  earned: number;
+  spent: number;
+  profit: number;
+  marginPercent: number | null;
+  worksCount: number;
 }
 
-export interface IAdminStatsActivityItem {
+export interface IAdminStatsWorkRow {
   id: number;
-  createdAt: Date;
-  authorName: string;
+  name: string;
+  sectionName: string;
+  projectId: number;
   clientId: number;
+  clientName: string;
   projectLabel: string;
-  description: string;
+  earned: number;
+  spent: number;
+  profit: number;
+  marginPercent: number | null;
+  kind: 'loss' | 'low_margin' | 'profit';
 }
 
 export interface IAdminStats {
-  kpi: IAdminStatsKpi;
-  monthlyMoney: IAdminStatsMonthlyPoint[];
-  projectFinanceBars: IAdminStatsProjectFinanceBar[];
-  recentActivity: IAdminStatsActivityItem[];
+  projects: IAdminStatsProjectOption[];
+  summary: IAdminStatsSummary;
+  sections: IAdminStatsSectionRow[];
+  topProfitable: IAdminStatsWorkRow[];
+  losses: IAdminStatsWorkRow[];
 }
 
-export interface IActivityLogRow {
+export interface IAdminStatsProjectMeta {
+  projectId: number;
+  clientId: number;
+  clientName: string;
+  projectLabel: string;
+  number: string;
+  name: string;
+  address: string | null;
+  status: ProjectStatus;
+}
+
+export interface IAdminStatsCountedLine {
   id: number;
-  createdAt: Date;
-  entityType: string;
-  entityId: number;
-  action: ActivityAction;
-  changes: unknown;
-  authorName: string;
-  projectId: number | null;
-  clientId: number | null;
-  projectNumber: string | null;
-  projectName: string | null;
+  name: string;
+  sectionName: string;
+  projectId: number;
+  clientId: number;
+  clientName: string;
+  projectLabel: string;
+  done: boolean;
+  price: number;
+  spent: number;
 }

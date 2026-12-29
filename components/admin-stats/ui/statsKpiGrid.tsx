@@ -1,55 +1,35 @@
-import type { IAdminStatsKpi } from '@/domain/stats';
-import { formatMoney } from '../helpers/formatMoney';
+import type { IAdminStatsSummary } from '@/domain/stats';
+import { formatMargin, formatMoney, formatMoneySigned } from '../helpers/formatMoney';
 
 interface IStatsKpiGridProps {
-  kpi: IAdminStatsKpi;
+  summary: IAdminStatsSummary;
 }
 
-export const StatsKpiGrid = ({ kpi }: IStatsKpiGridProps) => (
-  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Всего проектов</p>
-      <p className="text-2xl font-semibold text-gray-900">{kpi.totalProjects}</p>
+export const StatsKpiGrid = ({ summary }: IStatsKpiGridProps) => (
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 min-w-0">
+    <div className="bg-white shadow rounded-lg p-4 min-w-0">
+      <p className="text-sm text-gray-500">Выполнено по смете</p>
+      <p className="text-xl sm:text-2xl font-bold text-gray-900 break-words">{formatMoney(summary.earnedTotal)}</p>
     </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">В работе</p>
-      <p className="text-2xl font-semibold text-blue-700">{kpi.activeProjects}</p>
+    <div className="bg-white shadow rounded-lg p-4 min-w-0">
+      <p className="text-sm text-gray-500">Потрачено на рабочих</p>
+      <p className="text-xl sm:text-2xl font-bold text-gray-900 break-words">{formatMoney(summary.spentTotal)}</p>
     </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Завершённые</p>
-      <p className="text-2xl font-semibold text-gray-900">{kpi.completedProjects}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Сумма смет работ</p>
-      <p className="text-2xl font-semibold text-gray-900">{formatMoney(kpi.estimateTotal)}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">
-        Поступило от заказчиков{kpi.periodAppliedToMoney ? ' (за период)' : ''}
+    <div className="bg-white shadow rounded-lg p-4 min-w-0">
+      <p className="text-sm text-gray-500">В кармане</p>
+      <p
+        className={`text-xl sm:text-2xl font-bold break-words ${
+          summary.profitTotal >= 0 ? 'text-green-700' : 'text-red-600'
+        }`}
+      >
+        {formatMoneySigned(summary.profitTotal)}
       </p>
-      <p className="text-2xl font-semibold text-green-700">{formatMoney(kpi.receivedTotal)}</p>
     </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Освоено{kpi.periodAppliedToMoney ? ' (за период)' : ''}</p>
-      <p className="text-2xl font-semibold text-gray-900">{formatMoney(kpi.masteredTotal)}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Остаток на руках у подрядчика</p>
-      <p className="text-2xl font-semibold text-blue-700">{formatMoney(kpi.balanceOnHand)}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">К доплате сейчас</p>
-      <p className="text-2xl font-semibold text-red-600">{formatMoney(kpi.dueNow)}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-sm text-gray-500">Неоплаченные и частично оплаченные чеки</p>
-      <p className="text-2xl font-semibold text-amber-700">{kpi.unpaidReceiptsCount}</p>
-    </div>
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:col-span-2 xl:col-span-1">
-      <p className="text-sm text-gray-500">
-        Объём выполненных допработ{kpi.periodAppliedToMoney ? ' (за период)' : ''}
+    <div className="bg-white shadow rounded-lg p-4 min-w-0">
+      <p className="text-sm text-gray-500">Средняя маржа</p>
+      <p className="text-xl sm:text-2xl font-bold text-gray-900 break-words">
+        {formatMargin(summary.marginPercent)}
       </p>
-      <p className="text-2xl font-semibold text-gray-900">{formatMoney(kpi.completedExtraWorksVolume)}</p>
     </div>
   </div>
 );

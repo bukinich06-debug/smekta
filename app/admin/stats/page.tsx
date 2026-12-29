@@ -7,15 +7,15 @@ import { getAdminStats } from '@/services/stats/getAdminStats';
 
 interface IPageProps {
   searchParams: Promise<{
+    projectId?: string;
     status?: ProjectStatus;
-    dateFrom?: string;
-    dateTo?: string;
   }>;
 }
 
-const parseDateParam = (value?: string): Date | undefined => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
-  return value as unknown as Date;
+const parseProjectId = (value?: string): number | undefined => {
+  if (!value) return undefined;
+  const id = parseInt(value, 10);
+  return Number.isNaN(id) ? undefined : id;
 };
 
 const AdminStatsPage = async ({ searchParams }: IPageProps) => {
@@ -26,11 +26,13 @@ const AdminStatsPage = async ({ searchParams }: IPageProps) => {
 
   const params = await searchParams;
 
-  const result = await getAdminStats({
-    status: params.status,
-    dateFrom: parseDateParam(params.dateFrom),
-    dateTo: parseDateParam(params.dateTo),
-  }, session.user.id);
+  const result = await getAdminStats(
+    {
+      projectId: parseProjectId(params.projectId),
+      status: params.status,
+    },
+    session.user.id
+  );
 
   const data = result.ok && result.data ? result.data : null;
 
