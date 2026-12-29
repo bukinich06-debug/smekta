@@ -138,8 +138,6 @@ export const ActForm = ({
 
       <p className="text-sm font-semibold text-gray-900 mb-4">Сумма по акту: {formatMoney(total)}</p>
 
-      <p className="text-xs text-gray-500 mb-4">Вложения акта — скоро (загрузка файлов пока недоступна).</p>
-
       <div className="flex gap-2">
         <button
           type="submit"

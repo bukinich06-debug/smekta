@@ -142,6 +142,18 @@ export const extraWorkRepository: IExtraWorkRepository = {
     return mapRow(row);
   },
 
+  async setStatus(id: number, status: 'PENDING' | 'AGREED' | 'DONE'): Promise<IExtraWork> {
+    const current = await dbClient.extraWork.findUnique({ where: { id } });
+    if (!current) throw new Error('Допработа не найдена');
+
+    const row = await dbClient.extraWork.update({
+      where: { id },
+      data: { status },
+    });
+
+    return mapRow(row);
+  },
+
   async markDone(id: number): Promise<IExtraWork> {
     const current = await dbClient.extraWork.findUnique({ where: { id } });
     if (!current) throw new Error('Допработа не найдена');

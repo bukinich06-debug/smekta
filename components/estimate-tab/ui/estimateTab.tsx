@@ -27,10 +27,9 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     removeSection, 
     addItem, 
     editItem, 
-    removeItem, 
-    toggleVisibility, 
-    toggleStatus, 
-    clearMessages 
+    removeItem,
+    toggleVisibility,
+    clearMessages,
   } = useEstimate(projectId);
   const { refetch: refetchBudget } = useBudgetRefetch();
   const [showAddSection, setShowAddSection] = useState(false);
@@ -168,7 +167,6 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
           onEditItem={editItem}
           onDeleteItem={removeItem}
           onToggleVisibility={toggleVisibility}
-          onToggleStatus={toggleStatus}
         />
       ))}
 

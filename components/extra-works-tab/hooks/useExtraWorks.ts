@@ -1,37 +1,24 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import type { IProjectExtraWorks, IExtraWork } from '@/domain/extra-works';
 import { apiFetch } from '@/components/shared/api';
 import { parseInputDate } from '../helpers/formatDate';
 import type { IExtraWorkFormValues } from '../ui/extraWorkForm';
 import { useBudgetRefetch } from '@/components/client-card/context/budgetRefetchContext';
 
+type TRowStatus = 'PENDING' | 'AGREED' | 'DONE';
+
 export const useExtraWorks = (projectId: number) => {
-  const router = useRouter();
   const { refetch: refetchBudget } = useBudgetRefetch();
   const [data, setData] = useState<IProjectExtraWorks | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [pendingId, setPendingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingWork, setEditingWork] = useState<IExtraWork | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const works = await apiFetch<IProjectExtraWorks>(`/api/projects/${projectId}/extra-works`);
-      setData(works);
-    } catch (err) {
-      console.error('Ошибка при загрузке допработ:', err);
-      setError('Не удалось загрузить дополнительные работы');
-    } finally {
-      setLoading(false);
-    }
-  }, [projectId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,6 +86,16 @@ export const useExtraWorks = (projectId: number) => {
     }
   }, [projectId]);
 
+  const patchItem = (id: number, patch: Partial<IExtraWork>) => {
+    setData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        items: prev.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      };
+    });
+  };
+
   const submitCreate = async (values: IExtraWorkFormValues) => {
     setActionLoading(true);
     setError(null);
@@ -141,6 +138,7 @@ export const useExtraWorks = (projectId: number) => {
 
   const removeWork = async (id: number) => {
     setActionLoading(true);
+    setPendingId(id);
     setError(null);
     setSuccess(null);
     try {
@@ -148,79 +146,80 @@ export const useExtraWorks = (projectId: number) => {
       setSuccess('Допработа удалена');
       await reloadSilently();
       refetchBudget();
-    } catch (err) {
+    } catch {
       setError('Не удалось удалить допработу');
     } finally {
       setActionLoading(false);
+      setPendingId(null);
     }
   };
 
-  const handleToggleStatus = async (id: number) => {
-    setActionLoading(true);
+  const handleSetStatus = async (id: number, status: TRowStatus) => {
+    const current = data?.items.find((item) => item.id === id);
+    if (!current || current.status === status) return;
+
+    const previous = current.status;
+    setPendingId(id);
     setError(null);
+    patchItem(id, { status });
+
     try {
-      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/status`, { method: 'PATCH' });
+      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
       await reloadSilently();
       refetchBudget();
     } catch (err) {
-      setError('Не удалось переключить статус');
+      patchItem(id, { status: previous });
+      setError(err instanceof Error ? err.message : 'Не удалось изменить статус');
     } finally {
-      setActionLoading(false);
+      setPendingId(null);
     }
   };
 
   const handleToggleVisibility = async (id: number) => {
-    setActionLoading(true);
+    const current = data?.items.find((item) => item.id === id);
+    if (!current) return;
+
+    const previous = current.isVisibleToClient;
+    setPendingId(id);
     setError(null);
+    patchItem(id, { isVisibleToClient: !previous });
+
     try {
-      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/visibility`, { method: 'PATCH' });
+      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/visibility`, {
+        method: 'PATCH',
+      });
       await reloadSilently();
-    } catch (err) {
+    } catch {
+      patchItem(id, { isVisibleToClient: previous });
       setError('Не удалось переключить видимость');
     } finally {
-      setActionLoading(false);
+      setPendingId(null);
     }
   };
 
   const handleToggleBudget = async (id: number) => {
-    setActionLoading(true);
+    const current = data?.items.find((item) => item.id === id);
+    if (!current) return;
+
+    const previous = current.includedInBudget;
+    setPendingId(id);
     setError(null);
+    patchItem(id, { includedInBudget: !previous });
+
     try {
-      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/budget`, { method: 'PATCH' });
+      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/budget`, {
+        method: 'PATCH',
+      });
       await reloadSilently();
       refetchBudget();
-    } catch (err) {
+    } catch {
+      patchItem(id, { includedInBudget: previous });
       setError('Не удалось изменить учёт в бюджете');
     } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleMarkDone = async (id: number) => {
-    setActionLoading(true);
-    setError(null);
-    try {
-      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/done`, { method: 'PATCH' });
-      await reloadSilently();
-      refetchBudget();
-    } catch (err) {
-      setError('Не удалось отметить выполненной');
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  const handleUnmarkDone = async (id: number) => {
-    setActionLoading(true);
-    setError(null);
-    try {
-      await apiFetch<{ extraWork: IExtraWork }>(`/api/projects/${projectId}/extra-works/${id}/done`, { method: 'DELETE' });
-      await reloadSilently();
-      refetchBudget();
-    } catch (err) {
-      setError('Не удалось снять отметку выполнения');
-    } finally {
-      setActionLoading(false);
+      setPendingId(null);
     }
   };
 
@@ -233,6 +232,7 @@ export const useExtraWorks = (projectId: number) => {
     data,
     loading,
     actionLoading,
+    pendingId,
     error,
     success,
     showCreateForm,
@@ -242,9 +242,7 @@ export const useExtraWorks = (projectId: number) => {
     submitCreate,
     submitUpdate,
     removeWork,
-    handleToggleStatus,
-    handleMarkDone,
-    handleUnmarkDone,
+    handleSetStatus,
     handleToggleVisibility,
     handleToggleBudget,
     clearMessages,

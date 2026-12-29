@@ -1,7 +1,6 @@
 'use client';
 
 import { useFinanceTab } from '../hooks/useFinanceTab';
-import { FinanceSummary } from './financeSummary';
 import { WalletBalances } from './walletBalances';
 import { InflowsPanel } from './inflowsPanel';
 import { LedgerPanel } from './ledgerPanel';
@@ -44,7 +43,6 @@ export const FinanceTab = ({ projectId }: IFinanceTabProps) => {
         </div>
       )}
 
-      <FinanceSummary summary={finance.data.summary} showStillNeeded />
       <WalletBalances summary={finance.data.summary} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

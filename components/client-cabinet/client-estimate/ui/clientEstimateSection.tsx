@@ -48,7 +48,6 @@ export const ClientEstimateSection = ({
               <th className="px-3 py-2 text-right text-xs font-medium text-gray-700 w-32">Цена</th>
               <th className="px-3 py-2 text-right text-xs font-medium text-gray-700 w-32">Сумма</th>
               <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">Комментарий</th>
-              <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 w-32">Статус</th>
             </tr>
           </thead>
           <tbody>

@@ -31,7 +31,6 @@ interface IEstimateSectionProps {
   }) => Promise<void>;
   onDeleteItem: (id: number) => Promise<void>;
   onToggleVisibility: (id: number) => Promise<void>;
-  onToggleStatus: (id: number) => Promise<void>;
 }
 
 export const EstimateSection = ({
@@ -45,7 +44,6 @@ export const EstimateSection = ({
   onEditItem,
   onDeleteItem,
   onToggleVisibility,
-  onToggleStatus,
 }: IEstimateSectionProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(section.name);
@@ -191,7 +189,6 @@ export const EstimateSection = ({
                     <th className="px-3 py-2 text-right text-xs font-medium text-gray-700 w-32">Цена</th>
                     <th className="px-3 py-2 text-right text-xs font-medium text-gray-700 w-32">Сумма</th>
                     <th className="px-3 py-2 text-left text-xs font-medium text-gray-700">Комментарий</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium text-gray-700 w-32">Статус</th>
                     <th className="px-3 py-2 text-center text-xs font-medium text-gray-700 w-32">Видимость</th>
                     <th className="px-3 py-2 text-center text-xs font-medium text-gray-700 w-20">Действия</th>
                   </tr>
@@ -206,7 +203,6 @@ export const EstimateSection = ({
                       onEdit={onEditItem}
                       onDelete={onDeleteItem}
                       onToggleVisibility={onToggleVisibility}
-                      onToggleStatus={onToggleStatus}
                     />
                   ))}
                 </tbody>

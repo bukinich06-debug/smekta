@@ -112,12 +112,6 @@ export const ReceiptForm = ({ sections, initial, loading, onSubmit, onCancel }: 
             className="w-full border border-gray-300 rounded-md px-3 py-2"
           />
         </div>
-        <div className="md:col-span-2">
-          <p className="text-sm text-gray-400 mb-2">Вложения (фото/PDF) — в следующей версии</p>
-          <button type="button" disabled className="px-3 py-2 text-sm border border-gray-200 rounded-md text-gray-400 cursor-not-allowed">
-            Прикрепить файл
-          </button>
-        </div>
       </div>
       <div className="flex gap-2 mt-4">
         <button

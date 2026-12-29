@@ -22,7 +22,11 @@ export const loadProjectSaldo = async (projectId: number): Promise<IProjectSaldo
               quantity: true,
               unitPrice: true,
               sortOrder: true,
-              actItems: { select: { id: true }, take: 1 },
+              actItems: {
+                where: { act: { status: 'SIGNED' } },
+                select: { id: true },
+                take: 1,
+              },
             },
           },
         },

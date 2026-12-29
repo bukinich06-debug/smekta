@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import type { IEstimateItem } from '@/domain/estimates';
 import { formatMoney } from '../helpers/formatMoney';
-import { getStatusLabel } from '../helpers/getStatusLabel';
 
 interface IEstimateItemProps {
   item: IEstimateItem;
@@ -20,7 +19,6 @@ interface IEstimateItemProps {
   }) => Promise<void>;
   onDelete: (id: number) => Promise<void>;
   onToggleVisibility: (id: number) => Promise<void>;
-  onToggleStatus: (id: number) => Promise<void>;
 }
 
 export const EstimateItem = ({
@@ -30,7 +28,6 @@ export const EstimateItem = ({
   onEdit,
   onDelete,
   onToggleVisibility,
-  onToggleStatus,
 }: IEstimateItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -138,13 +135,6 @@ export const EstimateItem = ({
             className="w-full px-2 py-1 border border-gray-300 rounded text-sm disabled:opacity-50"
           />
         </td>
-        <td className="px-3 py-2">
-          <span className={`inline-block px-2 py-1 rounded text-xs ${
-            item.status === 'AGREED' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-          }`}>
-            {getStatusLabel(item.status)}
-          </span>
-        </td>
         <td className="px-3 py-2 text-center">
           {!item.isVisibleToClient && (
             <span className="inline-block px-2 py-1 rounded text-xs bg-amber-100 text-amber-800 font-medium">
@@ -183,27 +173,13 @@ export const EstimateItem = ({
       <td className="px-3 py-2 text-right text-gray-700">{formatMoney(parseFloat(item.unitPrice))}</td>
       <td className="px-3 py-2 text-right font-medium text-gray-900">{formatMoney(total)}</td>
       <td className="px-3 py-2 text-gray-600 text-xs">{item.comment || '—'}</td>
-      <td className="px-3 py-2">
-        <button
-          onClick={() => onToggleStatus(item.id)}
-          disabled={pending}
-          className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            item.status === 'AGREED' 
-              ? 'bg-green-100 text-green-800 hover:bg-green-200' 
-              : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
-          }`}
-          title="Нажмите для изменения статуса"
-        >
-          {getStatusLabel(item.status)}
-        </button>
-      </td>
       <td className="px-3 py-2 text-center">
         <button
           onClick={() => onToggleVisibility(item.id)}
           disabled={pending}
           className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-            !item.isVisibleToClient 
-              ? 'bg-amber-100 text-amber-800 hover:bg-amber-200 font-medium' 
+            !item.isVisibleToClient
+              ? 'bg-amber-100 text-amber-800 hover:bg-amber-200 font-medium'
               : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
           }`}
           title="Нажмите для изменения видимости"
