@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { LogoutOverlay } from '@/components/auth/logout-overlay';
 import { useClientLogout } from '../hooks/useClientLogout';
 
 interface IClientCabinetShellProps {
@@ -13,6 +14,7 @@ export const ClientCabinetShell = ({ userName, children }: IClientCabinetShellPr
 
   return (
     <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+      {isLoggingOut && <LogoutOverlay />}
       <header className="bg-white shadow">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">

@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useAdminNav } from '../hooks/useAdminNav';
 import type { ReactNode } from 'react';
+import { LogoutOverlay } from '@/components/auth/logout-overlay';
+import { useAdminNav } from '../hooks/useAdminNav';
 
 interface IAdminLayoutProps {
   children: ReactNode;
@@ -23,6 +24,7 @@ export const AdminLayout = ({
 
   return (
     <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+      {isLoggingOut && <LogoutOverlay />}
       <nav className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between gap-2 h-16 min-w-0">
