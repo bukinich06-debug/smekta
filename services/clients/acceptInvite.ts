@@ -13,6 +13,10 @@ export const acceptInvite = async (token: string, userId: number): Promise<{ suc
     return { success: false, error: 'Этот проект уже подключён к другому аккаунту' };
   }
 
+  const linkedClientId = await clientRepository.getClientIdByUserId(userId);
+  if (linkedClientId !== null && linkedClientId !== client.id)
+    return { success: false, error: 'Ваш аккаунт уже подключён к другому проекту' };
+
   const accepted = await clientRepository.acceptInvite(token, userId);
 
   if (!accepted) return { success: false, error: 'Ссылка недействительна или уже использована' };

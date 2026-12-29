@@ -31,12 +31,14 @@ export const auth = betterAuth({
     storage: 'database',
     window: 60,
     max: 10,
+    // Paths are matched after basePath (`/api/auth`) is stripped — see better-auth
+    // `normalizePathname(req.url, basePath)` in `api/rate-limiter`.
     customRules: {
-      '/api/auth/sign-in/email': {
+      '/sign-in/email': {
         window: 60,
         max: 5,
       },
-      '/api/auth/sign-up/email': {
+      '/sign-up/email': {
         window: 60,
         max: 3,
       },

@@ -8,9 +8,10 @@ interface IAdminLayoutProps {
   children: ReactNode;
   userName: string;
   onLogout: () => void;
+  logoutError?: string;
 }
 
-export const AdminLayout = ({ children, userName, onLogout }: IAdminLayoutProps) => {
+export const AdminLayout = ({ children, userName, onLogout, logoutError }: IAdminLayoutProps) => {
   const { items, isActive } = useAdminNav();
 
   return (
@@ -40,12 +41,19 @@ export const AdminLayout = ({ children, userName, onLogout }: IAdminLayoutProps)
             </div>
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
               <span className="text-sm text-gray-700 truncate max-w-[40vw] sm:max-w-none">{userName}</span>
-              <button
-                onClick={onLogout}
-                className="text-sm text-gray-500 hover:text-gray-700 shrink-0"
-              >
-                Выйти
-              </button>
+              <div className="flex flex-col items-end shrink-0">
+                <button
+                  onClick={onLogout}
+                  className="text-sm text-gray-500 hover:text-gray-700"
+                >
+                  Выйти
+                </button>
+                {logoutError && (
+                  <p className="text-xs text-red-600 max-w-[12rem] sm:max-w-none text-right leading-tight">
+                    {logoutError}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

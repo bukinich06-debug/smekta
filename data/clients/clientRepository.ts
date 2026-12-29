@@ -388,6 +388,15 @@ export const clientRepository: IClientRepository = {
     };
   },
 
+  async getClientIdByUserId(userId: number): Promise<number | null> {
+    const client = await dbClient.client.findFirst({
+      where: { userId },
+      select: { id: true },
+    });
+
+    return client?.id ?? null;
+  },
+
   async acceptInvite(token: string, userId: number): Promise<boolean> {
     const result = await dbClient.client.updateMany({
       where: {
