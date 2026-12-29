@@ -1,6 +1,7 @@
 'use client';
 
 import { useActs } from '../hooks/useActs';
+import { usePdfDownload } from '@/components/shared/hooks/usePdfDownload';
 import { ActForm } from './actForm';
 import { ActRow } from './actRow';
 
@@ -27,6 +28,7 @@ export const ActsTab = ({ projectId }: IActsTabProps) => {
     clearMessages,
     reloadSilently,
   } = useActs(projectId);
+  const pdf = usePdfDownload();
 
   if (loading) {
     return (
@@ -100,22 +102,35 @@ export const ActsTab = ({ projectId }: IActsTabProps) => {
         </div>
       )}
 
-      {data.acts.map((act) => (
-        <ActRow
-          key={act.id}
-          act={act}
-          loading={actionLoading}
-          onEdit={(row) => {
-            const full = data.acts.find((item) => item.id === row.id);
-            if (full) setEditingAct(full);
-          }}
-          onDelete={removeAct}
-          onStatusChange={changeStatus}
-          allFiles={attachments}
-          onReloadFiles={reloadSilently}
-          filesLoading={loading}
-        />
-      ))}
+      {data.acts.map((act) => {
+        const pdfKey = String(act.id);
+        return (
+          <ActRow
+            key={act.id}
+            act={act}
+            loading={actionLoading}
+            downloadingPdf={pdf.isDownloading(pdfKey)}
+            pdfError={pdf.errorFor(pdfKey)}
+            onClearPdfError={pdf.clearError}
+            onDownloadPdf={() =>
+              pdf.downloadPdf(
+                pdfKey,
+                `/api/projects/${projectId}/acts/${act.id}/pdf`,
+                `act-${act.id}.pdf`
+              )
+            }
+            onEdit={(row) => {
+              const full = data.acts.find((item) => item.id === row.id);
+              if (full) setEditingAct(full);
+            }}
+            onDelete={removeAct}
+            onStatusChange={changeStatus}
+            allFiles={attachments}
+            onReloadFiles={reloadSilently}
+            filesLoading={loading}
+          />
+        );
+      })}
     </div>
   );
 };

@@ -9,6 +9,7 @@ import { AddSectionForm } from './addSectionForm';
 import { formatMoney } from '../helpers/formatMoney';
 import { EstimateImportModal } from '@/components/estimate-import';
 import { useBudgetRefetch } from '@/components/client-card/context/budgetRefetchContext';
+import { usePdfDownload } from '@/components/shared/hooks/usePdfDownload';
 
 interface IEstimateTabProps {
   projectId: number;
@@ -32,6 +33,7 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     clearMessages,
   } = useEstimate(projectId);
   const { refetch: refetchBudget } = useBudgetRefetch();
+  const pdf = usePdfDownload();
   const [showAddSection, setShowAddSection] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
   const {
@@ -91,9 +93,30 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Смета проекта</h2>
-        <div className="flex gap-2">
+      {pdf.error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+          {pdf.error}
+          <button type="button" onClick={pdf.clearError} className="ml-2 text-red-900 font-bold">×</button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-6 min-w-0">
+        <h2 className="text-xl font-semibold text-gray-900 min-w-0">Смета проекта</h2>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <button
+            type="button"
+            disabled={pdf.isDownloading('estimate')}
+            onClick={() =>
+              pdf.downloadPdf(
+                'estimate',
+                `/api/projects/${projectId}/estimate/pdf`,
+                `smeta-project-${projectId}.pdf`
+              )
+            }
+            className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+          >
+            {pdf.isDownloading('estimate') ? 'Скачивание...' : 'Скачать PDF'}
+          </button>
           <button
             onClick={() => setShowImportModal(true)}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
