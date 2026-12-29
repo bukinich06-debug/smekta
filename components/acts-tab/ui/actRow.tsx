@@ -28,6 +28,10 @@ interface IActRowProps {
   act: IActRowData;
   loading: boolean;
   readOnly?: boolean;
+  downloadingPdf?: boolean;
+  pdfError?: string | null;
+  onDownloadPdf?: () => void;
+  onClearPdfError?: () => void;
   onEdit: (act: IActRowData) => void;
   onDelete: (id: number) => void;
   onStatusChange: (id: number, status: ActStatus) => void;
@@ -40,6 +44,10 @@ export const ActRow = ({
   act,
   loading,
   readOnly,
+  downloadingPdf,
+  pdfError,
+  onDownloadPdf,
+  onClearPdfError,
   onEdit,
   onDelete,
   onStatusChange,
@@ -102,46 +110,68 @@ export const ActRow = ({
         </div>
       </div>
 
-      {!readOnly && (
-        <div className="flex flex-wrap items-center gap-2 mt-3">
-          <label className="text-sm text-gray-600" htmlFor={`act-status-${act.id}`}>
-            Статус:
-          </label>
-          <select
-            id={`act-status-${act.id}`}
-            value={statusDraft}
-            disabled={loading}
-            onChange={(e) => {
-              const next = e.target.value as ActStatus;
-              setStatusDraft(next);
-              onStatusChange(act.id, next);
-            }}
-            className="border border-gray-300 rounded-md px-2 py-1 text-sm"
-          >
-            <option value="DRAFT">{getActStatusLabel('DRAFT')}</option>
-            <option value="SENT">{getActStatusLabel('SENT')}</option>
-            <option value="SIGNED">{getActStatusLabel('SIGNED')}</option>
-          </select>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => onEdit(act)}
-            className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
-          >
-            Редактировать
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              if (window.confirm(`Удалить акт №${act.number}?`)) onDelete(act.id);
-            }}
-            className="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
-          >
-            {loading ? 'Удаление...' : 'Удалить'}
-          </button>
+      {pdfError && (
+        <div className="mt-3 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">
+          {pdfError}
+          {onClearPdfError && (
+            <button type="button" onClick={onClearPdfError} className="ml-2 text-red-900 font-bold">×</button>
+          )}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-2 mt-3 min-w-0">
+        {onDownloadPdf && (
+          <button
+            type="button"
+            disabled={downloadingPdf || loading}
+            onClick={onDownloadPdf}
+            className="text-sm text-indigo-700 hover:text-indigo-900 disabled:opacity-50"
+          >
+            {downloadingPdf ? 'Скачивание...' : 'Скачать PDF'}
+          </button>
+        )}
+
+        {!readOnly && (
+          <>
+            <label className="text-sm text-gray-600" htmlFor={`act-status-${act.id}`}>
+              Статус:
+            </label>
+            <select
+              id={`act-status-${act.id}`}
+              value={statusDraft}
+              disabled={loading}
+              onChange={(e) => {
+                const next = e.target.value as ActStatus;
+                setStatusDraft(next);
+                onStatusChange(act.id, next);
+              }}
+              className="border border-gray-300 rounded-md px-2 py-1 text-sm"
+            >
+              <option value="DRAFT">{getActStatusLabel('DRAFT')}</option>
+              <option value="SENT">{getActStatusLabel('SENT')}</option>
+              <option value="SIGNED">{getActStatusLabel('SIGNED')}</option>
+            </select>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => onEdit(act)}
+              className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
+            >
+              Редактировать
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => {
+                if (window.confirm(`Удалить акт №${act.number}?`)) onDelete(act.id);
+              }}
+              className="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
+            >
+              {loading ? 'Удаление...' : 'Удалить'}
+            </button>
+          </>
+        )}
+      </div>
 
       <button
         type="button"
