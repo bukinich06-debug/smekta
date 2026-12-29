@@ -15,7 +15,7 @@ const marginOf = (earned: number, profit: number): number | null =>
   earned > 0 ? roundMoney((profit / earned) * 100) : null;
 
 const toWorkRow = (line: IAdminStatsCountedLine): IAdminStatsWorkRow => {
-  const earned = line.done ? line.price : 0;
+  const earned = line.price;
   const spent = line.spent;
   const profit = roundMoney(earned - spent);
   const marginPercent = marginOf(earned, profit);
@@ -46,7 +46,7 @@ const buildSections = (lines: IAdminStatsCountedLine[]): IAdminStatsSectionRow[]
   for (const line of lines) {
     const displayName = line.sectionName.trim() || EXTRA_SECTION;
     const key = displayName.toLowerCase();
-    const earned = line.done ? line.price : 0;
+    const earned = line.price;
     const current = groups.get(key);
 
     if (!current) {
@@ -119,7 +119,7 @@ export const computeSaldoAnalytics = (
   let spentTotal = 0;
 
   for (const line of lines) {
-    if (line.done) earnedTotal += line.price;
+    earnedTotal += line.price;
     spentTotal += line.spent;
   }
 
