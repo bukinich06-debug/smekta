@@ -1,13 +1,15 @@
 export type {
   IAdminStats,
-  IAdminStatsActivityItem,
+  IAdminStatsCountedLine,
   IAdminStatsFilters,
-  IAdminStatsKpi,
-  IAdminStatsMonthlyPoint,
-  IAdminStatsProjectFinanceBar,
-  IAdminStatsProjectRow,
-  IAdminStatsReceiptRow,
-  IActivityLogRow,
+  IAdminStatsProjectMeta,
+  IAdminStatsProjectOption,
+  IAdminStatsSectionRow,
+  IAdminStatsSummary,
+  IAdminStatsWorkRow,
 } from './types';
-export { aggregateAdminStats } from './aggregateAdminStats';
 export type { IStatsRepository } from './statsRepository';
+export {
+  computeSaldoAnalytics,
+  EXTRA_WORKS_SECTION_NAME,
+} from './helpers/computeSaldoAnalytics';

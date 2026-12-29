@@ -5,9 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import type { ProjectStatus } from '@prisma/client';
 
 export interface IStatsFiltersState {
+  projectId?: string;
   status?: ProjectStatus;
-  dateFrom?: string;
-  dateTo?: string;
 }
 
 export const useStatsFilters = () => {
@@ -15,32 +14,19 @@ export const useStatsFilters = () => {
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  const filters: IStatsFiltersState = {
-    status: (searchParams.get('status') as ProjectStatus) || undefined,
-    dateFrom: searchParams.get('dateFrom') || undefined,
-    dateTo: searchParams.get('dateTo') || undefined,
-  };
+  const urlProjectId = searchParams.get('projectId') || '';
+  const urlStatus = searchParams.get('status') || '';
 
-  const urlStatus = filters.status || '';
-  const urlDateFrom = filters.dateFrom || '';
-  const urlDateTo = filters.dateTo || '';
+  const [projectId, setProjectId] = useState(urlProjectId);
   const [status, setStatus] = useState(urlStatus);
-  const [dateFrom, setDateFrom] = useState(urlDateFrom);
-  const [dateTo, setDateTo] = useState(urlDateTo);
+  const [syncedProjectId, setSyncedProjectId] = useState(urlProjectId);
   const [syncedStatus, setSyncedStatus] = useState(urlStatus);
-  const [syncedDateFrom, setSyncedDateFrom] = useState(urlDateFrom);
-  const [syncedDateTo, setSyncedDateTo] = useState(urlDateTo);
 
-  if (
-    !isPending &&
-    (urlStatus !== syncedStatus || urlDateFrom !== syncedDateFrom || urlDateTo !== syncedDateTo)
-  ) {
+  if (!isPending && (urlProjectId !== syncedProjectId || urlStatus !== syncedStatus)) {
+    setSyncedProjectId(urlProjectId);
     setSyncedStatus(urlStatus);
-    setSyncedDateFrom(urlDateFrom);
-    setSyncedDateTo(urlDateTo);
+    setProjectId(urlProjectId);
     setStatus(urlStatus);
-    setDateFrom(urlDateFrom);
-    setDateTo(urlDateTo);
   }
 
   const updateFilters = (updates: Partial<IStatsFiltersState>) => {
@@ -51,24 +37,27 @@ export const useStatsFilters = () => {
       else params.delete(key);
     };
 
+    if ('projectId' in updates) setOrDelete('projectId', updates.projectId);
     if ('status' in updates) setOrDelete('status', updates.status);
-    if ('dateFrom' in updates) setOrDelete('dateFrom', updates.dateFrom);
-    if ('dateTo' in updates) setOrDelete('dateTo', updates.dateTo);
+
+    // Drop legacy date filters if present
+    params.delete('dateFrom');
+    params.delete('dateTo');
 
     startTransition(() => {
       router.push(`?${params.toString()}`);
     });
   };
 
+  const hasActiveFilters = Boolean(projectId || status);
+
   return {
-    filters,
     updateFilters,
     isPending,
+    projectId,
+    setProjectId,
     status,
     setStatus,
-    dateFrom,
-    setDateFrom,
-    dateTo,
-    setDateTo,
+    hasActiveFilters,
   };
 };
