@@ -75,7 +75,7 @@ export const ExpenseForm = ({ loading, initial, submitLabel, onSubmit, onCancel 
           disabled={loading}
           className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 disabled:opacity-50"
         >
-          {submitLabel}
+          {loading ? 'Сохранение...' : submitLabel}
         </button>
         <button
           type="button"

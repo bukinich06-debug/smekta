@@ -19,7 +19,8 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
     data, 
     loading, 
     error, 
-    success, 
+    success,
+    pendingKey,
     reload,
     addSection, 
     editSection, 
@@ -156,6 +157,7 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
           key={section.id}
           section={section}
           isCollapsed={isCollapsed(section.id)}
+          pendingKey={pendingKey}
           onToggleCollapse={() => toggleSection(section.id)}
           onEditSection={editSection}
           onDeleteSection={removeSection}

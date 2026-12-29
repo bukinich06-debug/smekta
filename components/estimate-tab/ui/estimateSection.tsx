@@ -9,6 +9,7 @@ import { formatMoney } from '../helpers/formatMoney';
 interface IEstimateSectionProps {
   section: IEstimateSectionWithItems;
   isCollapsed: boolean;
+  pendingKey?: string | null;
   onToggleCollapse: () => void;
   onEditSection: (id: number, name: string) => Promise<void>;
   onDeleteSection: (id: number) => Promise<void>;
@@ -36,6 +37,7 @@ interface IEstimateSectionProps {
 export const EstimateSection = ({
   section,
   isCollapsed,
+  pendingKey,
   onToggleCollapse,
   onEditSection,
   onDeleteSection,
@@ -49,17 +51,18 @@ export const EstimateSection = ({
   const [editName, setEditName] = useState(section.name);
   const [showAddItem, setShowAddItem] = useState(false);
 
+  const sectionPending =
+    pendingKey === `section:${section.id}` || pendingKey === `item-new:${section.id}`;
+
   const handleSaveEdit = async () => {
-    if (editName.trim()) {
-      await onEditSection(section.id, editName.trim());
-      setIsEditing(false);
-    }
+    if (!editName.trim()) return;
+    await onEditSection(section.id, editName.trim());
+    setIsEditing(false);
   };
 
   const handleDelete = async () => {
-    if (confirm(`Удалить раздел "${section.name}"? Все позиции в разделе также будут удалены.`)) {
+    if (confirm(`Удалить раздел "${section.name}"? Все позиции в разделе также будут удалены.`))
       await onDeleteSection(section.id);
-    }
   };
 
   return (
@@ -84,7 +87,8 @@ export const EstimateSection = ({
             />
             <button
               onClick={handleSaveEdit}
-              className="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+              disabled={sectionPending}
+              className="px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm disabled:opacity-50"
             >
               Сохранить
             </button>
@@ -93,7 +97,8 @@ export const EstimateSection = ({
                 setEditName(section.name);
                 setIsEditing(false);
               }}
-              className="px-3 py-1 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm"
+              disabled={sectionPending}
+              className="px-3 py-1 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm disabled:opacity-50"
             >
               Отмена
             </button>
@@ -131,19 +136,22 @@ export const EstimateSection = ({
                   if (isCollapsed) onToggleCollapse();
                   setShowAddItem(true);
                 }}
-                className="px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm"
+                disabled={sectionPending}
+                className="px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 text-sm disabled:opacity-50"
               >
                 Добавить позицию
               </button>
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-3 py-1 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm"
+                disabled={sectionPending}
+                className="px-3 py-1 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm disabled:opacity-50"
               >
                 Переименовать
               </button>
               <button
                 onClick={handleDelete}
-                className="px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm"
+                disabled={sectionPending}
+                className="px-3 py-1 bg-red-600 text-white rounded-md hover:bg-red-700 text-sm disabled:opacity-50"
               >
                 Удалить раздел
               </button>
@@ -194,6 +202,7 @@ export const EstimateSection = ({
                       key={item.id}
                       item={item}
                       index={index + 1}
+                      pending={pendingKey === `item:${item.id}`}
                       onEdit={onEditItem}
                       onDelete={onDeleteItem}
                       onToggleVisibility={onToggleVisibility}

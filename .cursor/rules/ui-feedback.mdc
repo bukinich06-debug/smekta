@@ -1,0 +1,37 @@
+---
+description: Immediate UI feedback on every click, link, and transition
+alwaysApply: true
+---
+
+# Immediate UI feedback
+
+Every click, link, and async action must show feedback right away. The UI must never look frozen or “do nothing.”
+
+## 1. Route `loading.tsx`
+
+Every route that loads server data or session must have a `loading.tsx` skeleton matching that page’s shell (e.g. `AdminPageWrapper` / `ClientCabinetShell` + `animate-pulse` blocks).
+
+Clicking a `<Link>` or navigating must switch to the skeleton immediately — never stay stuck on the previous page.
+
+## 2. Keep loading until redirect unmounts
+
+When a form/action succeeds with `router.push`, **do not** reset loading in `finally`.
+
+- Set `isLoading(false)` only on error / catch paths.
+- On success, leave loading active until the component unmounts after navigation.
+
+## 3. Same-route query filters
+
+Filters/search/sort that call `router.push` with query params must:
+
+- wrap navigation in `useTransition` (`startTransition`);
+- keep **local** (optimistic) input state so controls do not snap back to old URL values while pending;
+- show a clear pending indicator (e.g. «Поиск...» / «Обновление...») and disable submit while `isPending`.
+
+## 4. Async buttons and actions
+
+Every async button, delete, status toggle, form submit, logout, or file read must immediately:
+
+- disable the control (prevent duplicate clicks);
+- show clear Russian pending text («Сохранение...», «Удаление...», «Выход...») or a spinner/skeleton;
+- reset pending state only after the request finishes (or on error if navigating away on success).

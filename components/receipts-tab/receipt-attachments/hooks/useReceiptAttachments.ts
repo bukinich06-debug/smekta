@@ -25,6 +25,7 @@ export const useReceiptAttachments = ({
   onReload,
 }: IUseReceiptAttachmentsParams) => {
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const files = useMemo(
@@ -92,6 +93,7 @@ export const useReceiptAttachments = ({
 
   const remove = async (fileId: number) => {
     setError(null);
+    setDeletingId(fileId);
     try {
       await apiFetch(`/api/projects/${projectId}/receipts/${receiptId}/files/${fileId}`, {
         method: 'DELETE',
@@ -99,12 +101,15 @@ export const useReceiptAttachments = ({
       await onReload();
     } catch (err) {
       setError('Не удалось удалить файл');
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return {
     files: scopedFiles,
     uploading,
+    deletingId,
     error,
     upload,
     remove,

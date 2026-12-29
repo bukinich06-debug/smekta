@@ -1,0 +1,31 @@
+import { AdminPageWrapper } from '@/components/admin-page-wrapper';
+
+const LoadingPage = () => (
+  <AdminPageWrapper userName="">
+    <div className="animate-pulse space-y-6 min-w-0">
+      <div className="h-8 w-40 bg-gray-200 rounded" />
+      <div className="bg-white shadow rounded-lg p-4">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="h-10 w-full lg:w-48 bg-gray-200 rounded-md" />
+          <div className="h-10 w-full lg:w-44 bg-gray-200 rounded-md" />
+          <div className="h-10 w-full lg:w-44 bg-gray-200 rounded-md" />
+          <div className="h-10 w-28 bg-gray-200 rounded-md" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="bg-white shadow rounded-lg p-4 space-y-3">
+            <div className="h-4 w-24 bg-gray-200 rounded" />
+            <div className="h-8 w-32 bg-gray-200 rounded" />
+          </div>
+        ))}
+      </div>
+      <div className="bg-white shadow rounded-lg p-6">
+        <div className="h-5 w-40 bg-gray-200 rounded mb-4" />
+        <div className="h-64 w-full bg-gray-200 rounded" />
+      </div>
+    </div>
+  </AdminPageWrapper>
+);
+
+export default LoadingPage;

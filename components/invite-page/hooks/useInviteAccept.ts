@@ -30,14 +30,10 @@ export const useInviteAccept = ({ token }: IUseInviteAcceptParams) => {
 
       router.push('/client');
     } catch (err) {
-      if (isNetworkError(err)) {
-        setError('Не удалось связаться с сервером. Попробуйте ещё раз');
-      } else if (err instanceof ApiError || err instanceof Error) {
+      if (isNetworkError(err)) setError('Не удалось связаться с сервером. Попробуйте ещё раз');
+      else if (err instanceof ApiError || err instanceof Error)
         setError(err.message || 'Не удалось подключиться к проекту');
-      } else {
-        setError('Не удалось подключиться к проекту');
-      }
-    } finally {
+      else setError('Не удалось подключиться к проекту');
       setLoading(false);
     }
   };

@@ -16,6 +16,7 @@ export const useTzAttachments = ({ projectId, readOnly }: IUseTzAttachmentsParam
   const [files, setFiles] = useState<IFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -111,22 +112,24 @@ export const useTzAttachments = ({ projectId, readOnly }: IUseTzAttachmentsParam
 
   const remove = async (fileId: number) => {
     setError(null);
+    setDeletingId(fileId);
     try {
       await apiFetch(`/api/projects/${projectId}/files/tz/${fileId}`, {
         method: 'DELETE',
       });
+      await load();
     } catch (err) {
       setError('Не удалось удалить файл');
-      return;
+    } finally {
+      setDeletingId(null);
     }
-
-    await load();
   };
 
   return {
     files,
     loading,
     uploading,
+    deletingId,
     error,
     upload,
     remove,

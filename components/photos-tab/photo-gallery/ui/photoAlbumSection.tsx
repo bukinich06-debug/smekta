@@ -10,6 +10,7 @@ interface IPhotoAlbumSectionProps {
   readOnly: boolean;
   uploading: boolean;
   savingId: number | null;
+  deletingId: number | null;
   onUpload: (album: PhotoAlbum, files: FileList | null) => void;
   onOpen: (photo: IFile) => void;
   onDelete: (fileId: number) => void;
@@ -22,6 +23,7 @@ export const PhotoAlbumSection = ({
   readOnly,
   uploading,
   savingId,
+  deletingId,
   onUpload,
   onOpen,
   onDelete,
@@ -68,6 +70,7 @@ export const PhotoAlbumSection = ({
               photo={photo}
               readOnly={readOnly}
               saving={savingId === photo.id}
+              deleting={deletingId === photo.id}
               onOpen={onOpen}
               onDelete={onDelete}
               onSave={onSave}

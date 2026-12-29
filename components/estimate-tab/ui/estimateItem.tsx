@@ -8,6 +8,7 @@ import { getStatusLabel } from '../helpers/getStatusLabel';
 interface IEstimateItemProps {
   item: IEstimateItem;
   index: number;
+  pending?: boolean;
   onEdit: (id: number, itemData: {
     name?: string;
     unit?: string;
@@ -22,7 +23,15 @@ interface IEstimateItemProps {
   onToggleStatus: (id: number) => Promise<void>;
 }
 
-export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility, onToggleStatus }: IEstimateItemProps) => {
+export const EstimateItem = ({
+  item,
+  index,
+  pending,
+  onEdit,
+  onDelete,
+  onToggleVisibility,
+  onToggleStatus,
+}: IEstimateItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     name: item.name,
@@ -57,18 +66,23 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
   };
 
   const handleDelete = async () => {
-    if (confirm(`Удалить позицию "${item.name}"?`)) {
+    if (confirm(`Удалить позицию "${item.name}"?`))
       await onDelete(item.id);
-    }
   };
 
-  const rowClassName = !item.isVisibleToClient
-    ? 'border-b border-gray-200 bg-amber-50 hover:bg-amber-100'
-    : 'border-b border-gray-200 hover:bg-gray-50';
+  const rowClassName = [
+    !item.isVisibleToClient
+      ? 'border-b border-gray-200 bg-amber-50 hover:bg-amber-100'
+      : 'border-b border-gray-200 hover:bg-gray-50',
+    pending ? 'opacity-60' : '',
+  ].filter(Boolean).join(' ');
 
-  const editRowClassName = !item.isVisibleToClient
-    ? 'border-b border-gray-200 bg-amber-100'
-    : 'border-b border-gray-200 bg-blue-50';
+  const editRowClassName = [
+    !item.isVisibleToClient
+      ? 'border-b border-gray-200 bg-amber-100'
+      : 'border-b border-gray-200 bg-blue-50',
+    pending ? 'opacity-60' : '',
+  ].filter(Boolean).join(' ');
 
   if (isEditing) {
     return (
@@ -79,7 +93,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
             type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+            disabled={pending}
+            className="w-full px-2 py-1 border border-gray-300 rounded text-sm disabled:opacity-50"
           />
         </td>
         <td className="px-3 py-2">
@@ -87,7 +102,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
             type="text"
             value={formData.unit}
             onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
-            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+            disabled={pending}
+            className="w-full px-2 py-1 border border-gray-300 rounded text-sm disabled:opacity-50"
           />
         </td>
         <td className="px-3 py-2">
@@ -96,7 +112,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
             step="0.001"
             value={formData.quantity}
             onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-            className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+            disabled={pending}
+            className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right disabled:opacity-50"
           />
         </td>
         <td className="px-3 py-2">
@@ -105,7 +122,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
             step="0.01"
             value={formData.unitPrice}
             onChange={(e) => setFormData({ ...formData, unitPrice: e.target.value })}
-            className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right"
+            disabled={pending}
+            className="w-full px-2 py-1 border border-gray-300 rounded text-sm text-right disabled:opacity-50"
           />
         </td>
         <td className="px-3 py-2 text-right text-gray-700">
@@ -116,7 +134,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
             type="text"
             value={formData.comment}
             onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-            className="w-full px-2 py-1 border border-gray-300 rounded text-sm"
+            disabled={pending}
+            className="w-full px-2 py-1 border border-gray-300 rounded text-sm disabled:opacity-50"
           />
         </td>
         <td className="px-3 py-2">
@@ -137,13 +156,15 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
           <div className="flex gap-1">
             <button
               onClick={handleSave}
-              className="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700"
+              disabled={pending}
+              className="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 disabled:opacity-50"
             >
               ✓
             </button>
             <button
               onClick={handleCancel}
-              className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-gray-300"
+              disabled={pending}
+              className="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-gray-300 disabled:opacity-50"
             >
               ✕
             </button>
@@ -165,7 +186,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
       <td className="px-3 py-2">
         <button
           onClick={() => onToggleStatus(item.id)}
-          className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors ${
+          disabled={pending}
+          className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
             item.status === 'AGREED' 
               ? 'bg-green-100 text-green-800 hover:bg-green-200' 
               : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
@@ -178,7 +200,8 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
       <td className="px-3 py-2 text-center">
         <button
           onClick={() => onToggleVisibility(item.id)}
-          className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors ${
+          disabled={pending}
+          className={`inline-block px-2 py-1 rounded text-xs cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
             !item.isVisibleToClient 
               ? 'bg-amber-100 text-amber-800 hover:bg-amber-200 font-medium' 
               : 'bg-blue-100 text-blue-800 hover:bg-blue-200'
@@ -192,14 +215,16 @@ export const EstimateItem = ({ item, index, onEdit, onDelete, onToggleVisibility
         <div className="flex gap-1">
           <button
             onClick={() => setIsEditing(true)}
-            className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200"
+            disabled={pending}
+            className="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200 disabled:opacity-50"
             title="Редактировать"
           >
             ✎
           </button>
           <button
             onClick={handleDelete}
-            className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200"
+            disabled={pending}
+            className="px-2 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200 disabled:opacity-50"
             title="Удалить"
           >
             ✕

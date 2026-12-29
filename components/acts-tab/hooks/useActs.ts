@@ -89,17 +89,21 @@ export const useActs = (projectId: number) => {
     setActionLoading(true);
     setError(null);
     setSuccess(null);
-    const result = await fn();
-    setActionLoading(false);
 
-    if (!result.ok) {
-      setError(result.error || 'Ошибка операции');
-      return;
+    try {
+      const result = await fn();
+
+      if (!result.ok) {
+        setError(result.error || 'Ошибка операции');
+        return;
+      }
+
+      setSuccess(successMsg);
+      await reloadSilently();
+      refetchBudget();
+    } finally {
+      setActionLoading(false);
     }
-
-    setSuccess(successMsg);
-    await reloadSilently();
-    refetchBudget();
   };
 
   const formToInput = (values: IActFormValues) => {

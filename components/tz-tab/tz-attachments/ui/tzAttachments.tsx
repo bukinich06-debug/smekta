@@ -11,7 +11,7 @@ interface ITzAttachmentsProps {
 
 export const TzAttachments = ({ projectId, readOnly }: ITzAttachmentsProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { files, loading, uploading, error, upload, remove, readOnly: isReadOnly } = useTzAttachments({
+  const { files, loading, uploading, deletingId, error, upload, remove, readOnly: isReadOnly } = useTzAttachments({
     projectId,
     readOnly,
   });
@@ -63,7 +63,7 @@ export const TzAttachments = ({ projectId, readOnly }: ITzAttachmentsProps) => {
               key={file.id}
               file={file}
               readOnly={isReadOnly}
-              deleting={uploading}
+              deleting={deletingId === file.id}
               onDelete={remove}
             />
           ))}

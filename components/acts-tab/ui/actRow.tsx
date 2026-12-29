@@ -48,8 +48,16 @@ export const ActRow = ({
   filesLoading = false,
 }: IActRowProps) => {
   const [expanded, setExpanded] = useState(false);
+  const [statusDraft, setStatusDraft] = useState(act.status);
+  const [loadingSeen, setLoadingSeen] = useState(false);
   const [history, setHistory] = useState<IActStatusHistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+
+  if (loading && !loadingSeen) setLoadingSeen(true);
+  if (!loading && loadingSeen) {
+    setLoadingSeen(false);
+    setStatusDraft(act.status);
+  }
 
   useEffect(() => {
     if (!expanded || readOnly) return;
@@ -101,9 +109,13 @@ export const ActRow = ({
           </label>
           <select
             id={`act-status-${act.id}`}
-            value={act.status}
+            value={statusDraft}
             disabled={loading}
-            onChange={(e) => onStatusChange(act.id, e.target.value as ActStatus)}
+            onChange={(e) => {
+              const next = e.target.value as ActStatus;
+              setStatusDraft(next);
+              onStatusChange(act.id, next);
+            }}
             className="border border-gray-300 rounded-md px-2 py-1 text-sm"
           >
             <option value="DRAFT">{getActStatusLabel('DRAFT')}</option>
@@ -114,7 +126,7 @@ export const ActRow = ({
             type="button"
             disabled={loading}
             onClick={() => onEdit(act)}
-            className="text-sm text-blue-600 hover:text-blue-800"
+            className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
           >
             Редактировать
           </button>
@@ -124,9 +136,9 @@ export const ActRow = ({
             onClick={() => {
               if (window.confirm(`Удалить акт №${act.number}?`)) onDelete(act.id);
             }}
-            className="text-sm text-red-600 hover:text-red-800"
+            className="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
           >
-            Удалить
+            {loading ? 'Удаление...' : 'Удалить'}
           </button>
         </div>
       )}
