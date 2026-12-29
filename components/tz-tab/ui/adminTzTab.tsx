@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useAdminTzTab } from '../hooks/useAdminTzTab';
 import { formatDateTime } from '../helpers/formatDateTime';
 import { TzTextDisplay } from './tzTextDisplay';
@@ -24,6 +25,7 @@ export const AdminTzTab = ({ projectId }: IAdminTzTabProps) => {
     cancelEdit,
     save,
   } = useAdminTzTab(projectId);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   if (loading) {
     return (
@@ -98,8 +100,22 @@ export const AdminTzTab = ({ projectId }: IAdminTzTabProps) => {
       <TzAttachments projectId={projectId} />
 
       <div className="mt-8 border-t border-gray-200 pt-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">История изменений</h3>
-        <TzHistoryList items={history} />
+        <button
+          type="button"
+          onClick={() => setHistoryOpen((open) => !open)}
+          className="text-lg font-semibold text-gray-900 hover:text-gray-700"
+          aria-expanded={historyOpen}
+        >
+          История изменений ({history.length})
+          <span className="ml-2 text-sm font-normal text-gray-500">
+            {historyOpen ? 'свернуть' : 'показать'}
+          </span>
+        </button>
+        {historyOpen && (
+          <div className="mt-3">
+            <TzHistoryList items={history} />
+          </div>
+        )}
       </div>
     </div>
   );

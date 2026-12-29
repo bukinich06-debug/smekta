@@ -236,26 +236,6 @@ export const useEstimate = (projectId: number) => {
     }
   };
 
-  const toggleStatus = async (id: number) => {
-    setError(null);
-    setSuccess(null);
-    setPendingKey(`item:${id}`);
-    try {
-      await apiFetch<{ item: IEstimateItem }>(
-        `/api/projects/${projectId}/estimate/items/${id}/status`,
-        {
-          method: 'PATCH',
-        }
-      );
-      await reloadSilently();
-      refetchBudget();
-    } catch (err: any) {
-      setError(err.message || 'Ошибка при изменении статуса');
-    } finally {
-      setPendingKey(null);
-    }
-  };
-
   const clearMessages = () => {
     setError(null);
     setSuccess(null);
@@ -275,7 +255,6 @@ export const useEstimate = (projectId: number) => {
     editItem,
     removeItem,
     toggleVisibility,
-    toggleStatus,
     clearMessages,
   };
 };

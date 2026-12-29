@@ -14,6 +14,7 @@ export const ExtraWorksTab = ({ projectId }: IExtraWorksTabProps) => {
     data,
     loading,
     actionLoading,
+    pendingId,
     error,
     success,
     showCreateForm,
@@ -23,9 +24,7 @@ export const ExtraWorksTab = ({ projectId }: IExtraWorksTabProps) => {
     submitCreate,
     submitUpdate,
     removeWork,
-    handleToggleStatus,
-    handleMarkDone,
-    handleUnmarkDone,
+    handleSetStatus,
     handleToggleVisibility,
     handleToggleBudget,
     clearMessages,
@@ -57,13 +56,13 @@ export const ExtraWorksTab = ({ projectId }: IExtraWorksTabProps) => {
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Дополнительные работы</h2>
+      <div className="flex justify-between items-center mb-6 gap-2 min-w-0">
+        <h2 className="text-xl font-semibold text-gray-900 min-w-0">Дополнительные работы</h2>
         {!showCreateForm && !editingWork && (
           <button
             type="button"
             onClick={() => setShowCreateForm(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="shrink-0 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             Добавить допработу
           </button>
@@ -103,12 +102,10 @@ export const ExtraWorksTab = ({ projectId }: IExtraWorksTabProps) => {
           <ExtraWorkRow
             key={work.id}
             work={work}
-            loading={actionLoading}
+            loading={pendingId === work.id || actionLoading}
             onEdit={setEditingWork}
             onDelete={removeWork}
-            onToggleStatus={handleToggleStatus}
-            onMarkDone={handleMarkDone}
-            onUnmarkDone={handleUnmarkDone}
+            onSetStatus={handleSetStatus}
             onToggleVisibility={handleToggleVisibility}
             onToggleBudget={handleToggleBudget}
           />

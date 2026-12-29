@@ -31,9 +31,7 @@ export const ClientExtraWorksTab = ({ data }: IClientExtraWorksTabProps) => (
         readOnly
         onEdit={() => {}}
         onDelete={() => {}}
-        onToggleStatus={() => {}}
-        onMarkDone={() => {}}
-        onUnmarkDone={() => {}}
+        onSetStatus={() => {}}
         onToggleVisibility={() => {}}
         onToggleBudget={() => {}}
       />

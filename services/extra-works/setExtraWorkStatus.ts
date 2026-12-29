@@ -12,18 +12,22 @@ interface IResult {
   error?: string;
 }
 
-export const toggleExtraWorkStatus = async (id: number, userId: number): Promise<IResult> => {
+export const setExtraWorkStatus = async (
+  id: number,
+  status: 'PENDING' | 'AGREED' | 'DONE',
+  userId: number
+): Promise<IResult> => {
   const projectId = await extraWorkRepository.getProjectIdById(id);
   if (!projectId || !(await ownsProject(userId, projectId)))
     return { ok: false, error: 'Допработа не найдена' };
 
   try {
-    const data = await extraWorkRepository.toggleStatus(id);
+    const data = await extraWorkRepository.setStatus(id, status);
     revalidateExtraWorkPaths();
     revalidateFinancePaths();
     return { ok: true, data };
   } catch (error) {
-    console.error('Ошибка при переключении статуса допработы:', error);
-    return { ok: false, error: 'Не удалось переключить статус' };
+    console.error('Ошибка при изменении статуса допработы:', error);
+    return { ok: false, error: 'Не удалось изменить статус' };
   }
 };
