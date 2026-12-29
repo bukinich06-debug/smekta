@@ -40,7 +40,7 @@ export const TzAttachmentItem = ({ file, readOnly, onDelete, deleting }: ITzAtta
                 }}
                 className="text-red-600 hover:text-red-800 disabled:opacity-50"
               >
-                Удалить
+                {deleting ? 'Удаление...' : 'Удалить'}
               </button>
             )}
           </div>

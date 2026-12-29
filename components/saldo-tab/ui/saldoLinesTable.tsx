@@ -124,18 +124,19 @@ export const SaldoLinesTable = ({
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          className="text-blue-600 hover:underline"
+                          className="text-blue-600 hover:underline disabled:opacity-50"
                           onClick={() => onStartEdit(key, expense)}
+                          disabled={actionLoading}
                         >
                           Изменить
                         </button>
                         <button
                           type="button"
-                          className="text-red-600 hover:underline"
+                          className="text-red-600 hover:underline disabled:opacity-50"
                           onClick={() => onDelete(expense.id)}
                           disabled={actionLoading}
                         >
-                          Удалить
+                          {actionLoading ? 'Удаление...' : 'Удалить'}
                         </button>
                       </div>
                     </div>
@@ -152,8 +153,9 @@ export const SaldoLinesTable = ({
                 ) : (
                   <button
                     type="button"
-                    className="text-sm text-blue-600 hover:underline"
+                    className="text-sm text-blue-600 hover:underline disabled:opacity-50"
                     onClick={() => onStartAdd(key)}
+                    disabled={actionLoading}
                   >
                     + Добавить трату
                   </button>

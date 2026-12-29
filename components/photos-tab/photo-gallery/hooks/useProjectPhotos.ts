@@ -16,6 +16,7 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [savingId, setSavingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -123,16 +124,17 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
 
   const remove = async (fileId: number) => {
     setError(null);
+    setDeletingId(fileId);
     try {
       await apiFetch(`/api/projects/${projectId}/files/photos/${fileId}`, {
         method: 'DELETE',
       });
+      await reloadSilently();
     } catch (err) {
       setError('Не удалось удалить фото');
-      return;
+    } finally {
+      setDeletingId(null);
     }
-
-    await reloadSilently();
   };
 
   const saveMeta = async (fileId: number, caption: string | null, album: PhotoAlbum) => {
@@ -159,6 +161,7 @@ export const useProjectPhotos = ({ projectId, readOnly }: IUseProjectPhotosParam
     loading,
     uploading,
     savingId,
+    deletingId,
     error,
     upload,
     remove,

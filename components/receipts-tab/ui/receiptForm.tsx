@@ -125,7 +125,7 @@ export const ReceiptForm = ({ sections, initial, loading, onSubmit, onCancel }: 
           disabled={loading}
           className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
         >
-          {initial ? 'Сохранить' : 'Создать'}
+          {loading ? 'Сохранение...' : initial ? 'Сохранить' : 'Создать'}
         </button>
         <button
           type="button"

@@ -4,27 +4,42 @@ import type { ProjectStatus } from '@prisma/client';
 import { useStatsFilters } from '../hooks/useStatsFilters';
 
 export const StatsFilters = () => {
-  const { filters, updateFilters } = useStatsFilters();
+  const {
+    updateFilters,
+    isPending,
+    status,
+    setStatus,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
+  } = useStatsFilters();
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const value = e.target.value;
+    setStatus(value);
     updateFilters({ status: value ? (value as ProjectStatus) : undefined });
   };
 
   const handleDateFromChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDateFrom(e.target.value);
     updateFilters({ dateFrom: e.target.value || undefined });
   };
 
   const handleDateToChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDateTo(e.target.value);
     updateFilters({ dateTo: e.target.value || undefined });
   };
 
   const handleReset = () => {
+    setStatus('');
+    setDateFrom('');
+    setDateTo('');
     updateFilters({ status: undefined, dateFrom: undefined, dateTo: undefined });
   };
 
   return (
-    <div className="bg-white shadow rounded-lg p-4 mb-6">
+    <div className="bg-white shadow rounded-lg p-4 mb-6 min-w-0">
       <div className="flex flex-col lg:flex-row gap-4 lg:items-end">
         <div className="w-full lg:w-48">
           <label htmlFor="stats-status" className="block text-sm font-medium text-gray-700 mb-1">
@@ -32,9 +47,10 @@ export const StatsFilters = () => {
           </label>
           <select
             id="stats-status"
-            value={filters.status || ''}
+            value={status}
             onChange={handleStatusChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isPending}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           >
             <option value="">Все статусы</option>
             <option value="PLANNING">Планирование</option>
@@ -50,9 +66,10 @@ export const StatsFilters = () => {
           <input
             type="date"
             id="stats-date-from"
-            value={filters.dateFrom || ''}
+            value={dateFrom}
             onChange={handleDateFromChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isPending}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           />
         </div>
         <div className="w-full lg:w-44">
@@ -62,17 +79,19 @@ export const StatsFilters = () => {
           <input
             type="date"
             id="stats-date-to"
-            value={filters.dateTo || ''}
+            value={dateTo}
             onChange={handleDateToChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isPending}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           />
         </div>
         <button
           type="button"
           onClick={handleReset}
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+          disabled={isPending}
+          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
-          Сбросить
+          {isPending ? 'Обновление...' : 'Сбросить'}
         </button>
       </div>
       <p className="mt-3 text-sm text-gray-500">

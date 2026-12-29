@@ -13,6 +13,7 @@ export const useEstimate = (projectId: number) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,6 +73,7 @@ export const useEstimate = (projectId: number) => {
   const addSection = async (name: string) => {
     setError(null);
     setSuccess(null);
+    setPendingKey('section-new');
     try {
       await apiFetch<{ section: IEstimateSection }>(
         `/api/projects/${projectId}/estimate/sections`,
@@ -84,12 +86,15 @@ export const useEstimate = (projectId: number) => {
       await reloadSilently();
     } catch (err: any) {
       setError(err.message || 'Ошибка при создании раздела');
+    } finally {
+      setPendingKey(null);
     }
   };
 
   const editSection = async (id: number, name: string) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`section:${id}`);
     try {
       await apiFetch<{ section: IEstimateSection }>(
         `/api/projects/${projectId}/estimate/sections/${id}`,
@@ -102,12 +107,15 @@ export const useEstimate = (projectId: number) => {
       await reloadSilently();
     } catch (err: any) {
       setError(err.message || 'Ошибка при обновлении раздела');
+    } finally {
+      setPendingKey(null);
     }
   };
 
   const removeSection = async (id: number) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`section:${id}`);
     try {
       await apiFetch<{ ok: boolean }>(
         `/api/projects/${projectId}/estimate/sections/${id}`,
@@ -119,6 +127,8 @@ export const useEstimate = (projectId: number) => {
       await reloadSilently();
     } catch (err: any) {
       setError(err.message || 'Ошибка при удалении раздела');
+    } finally {
+      setPendingKey(null);
     }
   };
 
@@ -134,6 +144,7 @@ export const useEstimate = (projectId: number) => {
   ) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`item-new:${sectionId}`);
     try {
       await apiFetch<{ item: IEstimateItem }>(
         `/api/projects/${projectId}/estimate/items`,
@@ -147,6 +158,8 @@ export const useEstimate = (projectId: number) => {
       refetchBudget();
     } catch (err: any) {
       setError(err.message || 'Ошибка при создании позиции');
+    } finally {
+      setPendingKey(null);
     }
   };
 
@@ -164,6 +177,7 @@ export const useEstimate = (projectId: number) => {
   ) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`item:${id}`);
     try {
       await apiFetch<{ item: IEstimateItem }>(
         `/api/projects/${projectId}/estimate/items/${id}`,
@@ -177,12 +191,15 @@ export const useEstimate = (projectId: number) => {
       refetchBudget();
     } catch (err: any) {
       setError(err.message || 'Ошибка при обновлении позиции');
+    } finally {
+      setPendingKey(null);
     }
   };
 
   const removeItem = async (id: number) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`item:${id}`);
     try {
       await apiFetch<{ ok: boolean }>(
         `/api/projects/${projectId}/estimate/items/${id}`,
@@ -195,12 +212,15 @@ export const useEstimate = (projectId: number) => {
       refetchBudget();
     } catch (err: any) {
       setError(err.message || 'Ошибка при удалении позиции');
+    } finally {
+      setPendingKey(null);
     }
   };
 
   const toggleVisibility = async (id: number) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`item:${id}`);
     try {
       await apiFetch<{ item: IEstimateItem }>(
         `/api/projects/${projectId}/estimate/items/${id}/visibility`,
@@ -211,12 +231,15 @@ export const useEstimate = (projectId: number) => {
       await reloadSilently();
     } catch (err: any) {
       setError(err.message || 'Ошибка при изменении видимости');
+    } finally {
+      setPendingKey(null);
     }
   };
 
   const toggleStatus = async (id: number) => {
     setError(null);
     setSuccess(null);
+    setPendingKey(`item:${id}`);
     try {
       await apiFetch<{ item: IEstimateItem }>(
         `/api/projects/${projectId}/estimate/items/${id}/status`,
@@ -228,6 +251,8 @@ export const useEstimate = (projectId: number) => {
       refetchBudget();
     } catch (err: any) {
       setError(err.message || 'Ошибка при изменении статуса');
+    } finally {
+      setPendingKey(null);
     }
   };
 
@@ -241,6 +266,7 @@ export const useEstimate = (projectId: number) => {
     loading,
     error,
     success,
+    pendingKey,
     reload: load,
     addSection,
     editSection,

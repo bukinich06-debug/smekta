@@ -37,6 +37,7 @@ export const useRegisterForm = () => {
 
       if (authError) {
         setError(getAuthErrorMessage(authError, 'Ошибка при регистрации'));
+        setIsLoading(false);
         return;
       }
 
@@ -45,7 +46,6 @@ export const useRegisterForm = () => {
       router.push(redirectUrl);
     } catch {
       setError('Не удалось связаться с сервером. Попробуйте ещё раз');
-    } finally {
       setIsLoading(false);
     }
   };

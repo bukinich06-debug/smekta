@@ -9,12 +9,13 @@ interface IPhotoCardProps {
   photo: IFile;
   readOnly: boolean;
   saving?: boolean;
+  deleting?: boolean;
   onOpen: (photo: IFile) => void;
   onDelete: (fileId: number) => void;
   onSave: (fileId: number, caption: string | null, album: PhotoAlbum) => void;
 }
 
-export const PhotoCard = ({ photo, readOnly, saving, onOpen, onDelete, onSave }: IPhotoCardProps) => {
+export const PhotoCard = ({ photo, readOnly, saving, deleting, onOpen, onDelete, onSave }: IPhotoCardProps) => {
   const previewUrl = `/api/files/${photo.id}`;
   const [caption, setCaption] = useState(photo.caption ?? '');
   const [album, setAlbum] = useState<PhotoAlbum>(photo.album ?? 'PROCESS');
@@ -66,7 +67,7 @@ export const PhotoCard = ({ photo, readOnly, saving, onOpen, onDelete, onSave }:
             <div className="flex flex-wrap gap-2 mt-1">
               <button
                 type="button"
-                disabled={!dirty || saving}
+                disabled={!dirty || saving || deleting}
                 onClick={() => onSave(photo.id, caption.trim() || null, album)}
                 className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
               >
@@ -74,13 +75,13 @@ export const PhotoCard = ({ photo, readOnly, saving, onOpen, onDelete, onSave }:
               </button>
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || deleting}
                 onClick={() => {
                   if (window.confirm('Удалить фото?')) onDelete(photo.id);
                 }}
                 className="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
               >
-                Удалить
+                {deleting ? 'Удаление...' : 'Удалить'}
               </button>
             </div>
           </>

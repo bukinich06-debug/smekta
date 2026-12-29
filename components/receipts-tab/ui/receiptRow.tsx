@@ -83,18 +83,20 @@ export const ReceiptRow = ({
           <button
             type="button"
             onClick={() => onEdit(receipt)}
-            className="text-sm text-blue-600 hover:text-blue-800"
+            disabled={loading}
+            className="text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
           >
             Редактировать
           </button>
           <button
             type="button"
+            disabled={loading}
             onClick={() => {
               if (window.confirm('Удалить чек и все связанные оплаты?')) onDelete(receipt.id);
             }}
-            className="text-sm text-red-600 hover:text-red-800"
+            className="text-sm text-red-600 hover:text-red-800 disabled:opacity-50"
           >
-            Удалить
+            {loading ? 'Удаление...' : 'Удалить'}
           </button>
           <button
             type="button"

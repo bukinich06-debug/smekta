@@ -17,6 +17,7 @@ interface IUseActAttachmentsParams {
 
 export const useActAttachments = ({ projectId, actId, readOnly, allFiles, onReload }: IUseActAttachmentsParams) => {
   const [uploading, setUploading] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const files = useMemo(
@@ -77,6 +78,7 @@ export const useActAttachments = ({ projectId, actId, readOnly, allFiles, onRelo
 
   const remove = async (fileId: number) => {
     setError(null);
+    setDeletingId(fileId);
     try {
       await apiFetch(`/api/projects/${projectId}/acts/${actId}/files/${fileId}`, {
         method: 'DELETE',
@@ -84,12 +86,15 @@ export const useActAttachments = ({ projectId, actId, readOnly, allFiles, onRelo
       await onReload();
     } catch (err) {
       setError('Не удалось удалить файл');
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return {
     files,
     uploading,
+    deletingId,
     error,
     upload,
     remove,

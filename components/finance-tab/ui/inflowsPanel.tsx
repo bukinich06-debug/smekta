@@ -159,16 +159,18 @@ export const InflowsPanel = ({
               <button
                 type="button"
                 onClick={() => onEditInflow(row)}
-                className="text-sm text-blue-600 hover:underline"
+                disabled={actionLoading}
+                className="text-sm text-blue-600 hover:underline disabled:opacity-50"
               >
                 Изменить
               </button>
               <button
                 type="button"
                 onClick={() => onDeleteInflow(row.id)}
-                className="text-sm text-red-600 hover:underline"
+                disabled={actionLoading}
+                className="text-sm text-red-600 hover:underline disabled:opacity-50"
               >
-                Удалить
+                {actionLoading ? 'Удаление...' : 'Удалить'}
               </button>
             </div>
           )}
@@ -198,16 +200,18 @@ export const InflowsPanel = ({
                   <button
                     type="button"
                     onClick={() => onEditTransfer(row)}
-                    className="text-sm text-blue-600 hover:underline"
+                    disabled={actionLoading}
+                    className="text-sm text-blue-600 hover:underline disabled:opacity-50"
                   >
                     Изменить
                   </button>
                   <button
                     type="button"
                     onClick={() => onDeleteTransfer(row.id)}
-                    className="text-sm text-red-600 hover:underline"
+                    disabled={actionLoading}
+                    className="text-sm text-red-600 hover:underline disabled:opacity-50"
                   >
-                    Удалить
+                    {actionLoading ? 'Удаление...' : 'Удалить'}
                   </button>
                 </div>
               )}

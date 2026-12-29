@@ -35,6 +35,7 @@ export const useLoginForm = () => {
 
       if (authError) {
         setError(getAuthErrorMessage(authError, 'Не удалось войти. Попробуйте ещё раз'));
+        setIsLoading(false);
         return;
       }
 
@@ -43,7 +44,6 @@ export const useLoginForm = () => {
       router.push(redirectUrl);
     } catch {
       setError('Не удалось связаться с сервером. Попробуйте ещё раз');
-    } finally {
       setIsLoading(false);
     }
   };

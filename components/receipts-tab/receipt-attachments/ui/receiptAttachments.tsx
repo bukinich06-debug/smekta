@@ -29,7 +29,7 @@ export const ReceiptAttachments = ({
   filesLoading = false,
 }: IReceiptAttachmentsProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { files, uploading, error, upload, remove, readOnly: isReadOnly } = useReceiptAttachments({
+  const { files, uploading, deletingId, error, upload, remove, readOnly: isReadOnly } = useReceiptAttachments({
     projectId,
     receiptId,
     readOnly,
@@ -82,7 +82,7 @@ export const ReceiptAttachments = ({
               file={file}
               readOnly={isReadOnly}
               compact={compact}
-              deleting={uploading}
+              deleting={deletingId === file.id}
               onDelete={remove}
             />
           ))}

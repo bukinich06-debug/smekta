@@ -18,6 +18,7 @@ export const ProjectPhotoGallery = ({ projectId, readOnly }: IProjectPhotoGaller
     loading,
     uploading,
     savingId,
+    deletingId,
     error,
     upload,
     remove,
@@ -47,6 +48,7 @@ export const ProjectPhotoGallery = ({ projectId, readOnly }: IProjectPhotoGaller
           readOnly={isReadOnly}
           uploading={uploading}
           savingId={savingId}
+          deletingId={deletingId}
           onUpload={upload}
           onOpen={open}
           onDelete={remove}

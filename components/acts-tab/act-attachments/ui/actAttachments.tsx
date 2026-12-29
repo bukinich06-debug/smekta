@@ -16,7 +16,7 @@ interface IActAttachmentsProps {
 
 export const ActAttachments = ({ projectId, actId, readOnly, allFiles, onReload, filesLoading = false }: IActAttachmentsProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { files, uploading, error, upload, remove, readOnly: isReadOnly } = useActAttachments({
+  const { files, uploading, deletingId, error, upload, remove, readOnly: isReadOnly } = useActAttachments({
     projectId,
     actId,
     readOnly,
@@ -65,7 +65,7 @@ export const ActAttachments = ({ projectId, actId, readOnly, allFiles, onReload,
               key={file.id}
               file={file}
               readOnly={isReadOnly}
-              deleting={uploading}
+              deleting={deletingId === file.id}
               onDelete={remove}
             />
           ))}

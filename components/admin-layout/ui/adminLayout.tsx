@@ -9,9 +9,16 @@ interface IAdminLayoutProps {
   userName: string;
   onLogout: () => void;
   logoutError?: string;
+  isLoggingOut?: boolean;
 }
 
-export const AdminLayout = ({ children, userName, onLogout, logoutError }: IAdminLayoutProps) => {
+export const AdminLayout = ({
+  children,
+  userName,
+  onLogout,
+  logoutError,
+  isLoggingOut,
+}: IAdminLayoutProps) => {
   const { items, isActive } = useAdminNav();
 
   return (
@@ -44,9 +51,10 @@ export const AdminLayout = ({ children, userName, onLogout, logoutError }: IAdmi
               <div className="flex flex-col items-end shrink-0">
                 <button
                   onClick={onLogout}
-                  className="text-sm text-gray-500 hover:text-gray-700"
+                  disabled={isLoggingOut}
+                  className="text-sm text-gray-500 hover:text-gray-700 disabled:opacity-50"
                 >
-                  Выйти
+                  {isLoggingOut ? 'Выход...' : 'Выйти'}
                 </button>
                 {logoutError && (
                   <p className="text-xs text-red-600 max-w-[12rem] sm:max-w-none text-right leading-tight">
