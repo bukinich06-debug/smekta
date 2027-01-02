@@ -7,10 +7,13 @@ import { getAuthErrorMessage } from '@/components/auth/helpers/getAuthErrorMessa
 
 type TRegisterRole = 'ADMIN' | 'CLIENT';
 
+const LOCAL_ORIGIN = 'http://local';
+
 const isValidCallback = (url: string): boolean => {
+  if (!url.startsWith('/') || url.startsWith('//')) return false;
   try {
-    const parsed = new URL(url, window.location.origin);
-    return parsed.origin === window.location.origin && parsed.pathname.startsWith('/');
+    const parsed = new URL(url, LOCAL_ORIGIN);
+    return parsed.origin === LOCAL_ORIGIN && parsed.pathname.startsWith('/');
   } catch {
     return false;
   }
@@ -19,7 +22,7 @@ const isValidCallback = (url: string): boolean => {
 const isInviteCallback = (url: string | null): boolean => {
   if (!url || !isValidCallback(url)) return false;
   try {
-    const parsed = new URL(url, window.location.origin);
+    const parsed = new URL(url, LOCAL_ORIGIN);
     return parsed.pathname.startsWith('/invite/');
   } catch {
     return false;
