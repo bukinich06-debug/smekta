@@ -1,7 +1,7 @@
 'use client';
 
 import type { IClientEstimateItem } from '@/domain/estimates';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IClientEstimateItemRowProps {
   item: IClientEstimateItem;
@@ -9,6 +9,7 @@ interface IClientEstimateItemRowProps {
 }
 
 export const ClientEstimateItemRow = ({ item, index }: IClientEstimateItemRowProps) => {
+  const formatMoney = useFormatMoney(0);
   const total = parseFloat(item.quantity) * parseFloat(item.unitPrice);
 
   return (

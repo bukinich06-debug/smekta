@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { IReceipt } from '@/domain/receipts';
 import type { IFile } from '@/domain/files';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { formatDate } from '../helpers/formatDate';
 import { ReceiptStatusBadge } from './receiptStatusBadge';
 import { ReceiptPayments } from './receiptPayments';
@@ -36,6 +36,7 @@ export const ReceiptRow = ({
   onReloadFiles,
   filesLoading = false,
 }: IReceiptRowProps) => {
+  const formatMoney = useFormatMoney(2);
   const [expanded, setExpanded] = useState(false);
 
   return (

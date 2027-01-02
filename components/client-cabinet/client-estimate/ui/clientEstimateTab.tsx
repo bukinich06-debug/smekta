@@ -1,7 +1,7 @@
 'use client';
 
 import type { IClientProjectEstimate } from '@/domain/estimates';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { ClientEstimateSection } from './clientEstimateSection';
 import { useCollapsedSections } from '@/components/shared/hooks/useCollapsedSections';
 import { usePdfDownload } from '@/components/shared/hooks/usePdfDownload';
@@ -11,6 +11,7 @@ interface IClientEstimateTabProps {
 }
 
 export const ClientEstimateTab = ({ data }: IClientEstimateTabProps) => {
+  const formatMoney = useFormatMoney(0);
   const {
     isCollapsed,
     toggleSection,

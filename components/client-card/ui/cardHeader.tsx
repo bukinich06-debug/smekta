@@ -107,6 +107,7 @@ export const CardHeader = ({
         {role === 'client' && <ForemanBlock manager={data.manager} />}
         {role === 'admin' && <CustomerBlock data={data} />}
         <CardHeaderBudget
+          currency={data.project.currency}
           estimateBase={financeData?.estimateBase ?? 0}
           estimateDiscountPercent={financeData?.estimateDiscountPercent ?? null}
           estimateDiscount={financeData?.estimateDiscount ?? 0}

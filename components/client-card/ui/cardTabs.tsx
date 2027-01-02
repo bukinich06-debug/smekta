@@ -9,12 +9,15 @@ import { ActsTab } from '@/components/acts-tab';
 import { FinanceTab } from '@/components/finance-tab';
 import { AdminPhotosTab } from '@/components/photos-tab';
 import { SaldoTab } from '@/components/saldo-tab';
+import { CurrencyProvider } from '@/components/shared/currency';
+import type { TProjectCurrency } from '@/lib/currency';
 
 interface ICardTabsProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
-export const CardTabs = ({ projectId }: ICardTabsProps) => {
+export const CardTabs = ({ projectId, currency }: ICardTabsProps) => {
   const { activeTab, tabs, setActiveTab } = useCardTabs();
 
   const isPlaceholder =
@@ -48,19 +51,21 @@ export const CardTabs = ({ projectId }: ICardTabsProps) => {
       </div>
 
       <div className="p-4 sm:p-6 min-w-0">
-        {activeTab === 'estimate' && <EstimateTab projectId={projectId} />}
-        {activeTab === 'tz' && <AdminTzTab projectId={projectId} />}
-        {activeTab === 'saldo' && <SaldoTab projectId={projectId} />}
-        {activeTab === 'receipts' && <ReceiptsTab projectId={projectId} />}
-        {activeTab === 'extra' && <ExtraWorksTab projectId={projectId} />}
-        {activeTab === 'acts' && <ActsTab projectId={projectId} />}
-        {activeTab === 'finance' && <FinanceTab projectId={projectId} />}
-        {activeTab === 'photos' && <AdminPhotosTab projectId={projectId} />}
-        {isPlaceholder && (
-          <div className="text-center text-gray-500 py-8">
-            <p className="text-lg">Содержимое вкладки будет реализовано позднее</p>
-          </div>
-        )}
+        <CurrencyProvider currency={currency}>
+          {activeTab === 'estimate' && <EstimateTab projectId={projectId} currency={currency} />}
+          {activeTab === 'tz' && <AdminTzTab projectId={projectId} />}
+          {activeTab === 'saldo' && <SaldoTab projectId={projectId} currency={currency} />}
+          {activeTab === 'receipts' && <ReceiptsTab projectId={projectId} currency={currency} />}
+          {activeTab === 'extra' && <ExtraWorksTab projectId={projectId} currency={currency} />}
+          {activeTab === 'acts' && <ActsTab projectId={projectId} currency={currency} />}
+          {activeTab === 'finance' && <FinanceTab projectId={projectId} currency={currency} />}
+          {activeTab === 'photos' && <AdminPhotosTab projectId={projectId} />}
+          {isPlaceholder && (
+            <div className="text-center text-gray-500 py-8">
+              <p className="text-lg">Содержимое вкладки будет реализовано позднее</p>
+            </div>
+          )}
+        </CurrencyProvider>
       </div>
     </div>
   );

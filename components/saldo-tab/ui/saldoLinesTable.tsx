@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import type { ISaldoBlockTotals, ISaldoEstimateSection, ISaldoLine, ISaldoLineExpense } from '@/domain/saldo';
 import { formatDate } from '../helpers/formatDate';
 import { diffClassName, formatDiffText } from '../helpers/formatDiff';
-import { formatMoney } from '../helpers/formatMoney';
+import { useCurrency, useFormatMoney } from '@/components/shared/currency';
 import { ExpenseForm } from './expenseForm';
 
 interface IExpenseFormData {
@@ -57,6 +57,8 @@ export const SaldoLinesTable = ({
   onUpdate,
   onDelete,
 }: ISaldoLinesTableProps) => {
+  const currency = useCurrency();
+  const formatMoney = useFormatMoney(2);
   const renderLine = (line: ISaldoLine) => {
     const key = lineKey(lineKeyPrefix, line.id);
     const open = expandedKeys.has(key);
@@ -82,7 +84,7 @@ export const SaldoLinesTable = ({
           <td className="px-3 py-2 text-sm text-right whitespace-nowrap">{formatMoney(line.price)}</td>
           <td className="px-3 py-2 text-sm text-right whitespace-nowrap">{formatMoney(line.spent)}</td>
           <td className={`px-3 py-2 text-sm text-right whitespace-nowrap ${diffClassName(line.diff)}`}>
-            {formatDiffText(line.diff)}
+            {formatDiffText(line.diff, currency)}
           </td>
         </tr>
         {open && (
@@ -225,7 +227,7 @@ export const SaldoLinesTable = ({
               <td
                 className={`px-3 py-2 text-sm text-right whitespace-nowrap ${diffClassName(totals.diff)}`}
               >
-                {formatDiffText(totals.diff)}
+                {formatDiffText(totals.diff, currency)}
               </td>
             </tr>
           </tfoot>

@@ -1,7 +1,9 @@
 import { formatMoney } from '../helpers/formatMoney';
+import type { TProjectCurrency } from '@/lib/currency';
 import { CardHeaderSection, CardHeaderField } from './cardHeaderSection';
 
 interface ICardHeaderBudgetProps {
+  currency: TProjectCurrency;
   estimateBase: number;
   estimateDiscountPercent: number | null;
   estimateDiscount: number;
@@ -17,6 +19,7 @@ interface ICardHeaderBudgetProps {
 }
 
 export const CardHeaderBudget = ({
+  currency,
   estimateBase,
   estimateDiscountPercent,
   estimateDiscount,
@@ -94,18 +97,18 @@ export const CardHeaderBudget = ({
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <CardHeaderField label="Смета" hint="Сумма позиций сметы без допработ и без скидки">
-            {formatMoney(estimateBase)}
+            {formatMoney(estimateBase, currency)}
           </CardHeaderField>
           {hasDiscount ? (
             <CardHeaderField
               label={`Скидка ${estimateDiscountPercent}%`}
               hint="Скидка применяется только к смете, не к допработам"
             >
-              <span className="text-green-600">−{formatMoney(estimateDiscount)}</span>
+              <span className="text-green-600">−{formatMoney(estimateDiscount, currency)}</span>
             </CardHeaderField>
           ) : (
             <CardHeaderField label="Допработы" hint="Согласованные и выполненные допработы, включённые в общий бюджет">
-              {formatMoney(extraWorksTotal)}
+              {formatMoney(extraWorksTotal, currency)}
             </CardHeaderField>
           )}
         </div>
@@ -113,27 +116,27 @@ export const CardHeaderBudget = ({
         {hasDiscount && (
           <div className="grid grid-cols-2 gap-4">
             <CardHeaderField label="Смета со скидкой" hint="Смета после применения скидки">
-              {formatMoney(estimateDiscounted)}
+              {formatMoney(estimateDiscounted, currency)}
             </CardHeaderField>
             <CardHeaderField label="Допработы" hint="Согласованные и выполненные допработы, включённые в общий бюджет">
-              {formatMoney(extraWorksTotal)}
+              {formatMoney(extraWorksTotal, currency)}
             </CardHeaderField>
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-4">
-          <CardHeaderField label="Освоено">{formatMoney(masteredTotal)}</CardHeaderField>
+          <CardHeaderField label="Освоено">{formatMoney(masteredTotal, currency)}</CardHeaderField>
           <CardHeaderField label="Поступило">
-            <span className="text-green-600">{formatMoney(receivedTotal)}</span>
+            <span className="text-green-600">{formatMoney(receivedTotal, currency)}</span>
           </CardHeaderField>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <CardHeaderField label="Остаток на руках">
-            <span className="text-blue-700">{formatMoney(balanceOnHand)}</span>
+            <span className="text-blue-700">{formatMoney(balanceOnHand, currency)}</span>
           </CardHeaderField>
           <CardHeaderField label="К доплате сейчас" hint="Допработы без бюджета плюс нехватка на счёте работ">
-            <span className="text-red-600">{formatMoney(dueNow)}</span>
+            <span className="text-red-600">{formatMoney(dueNow, currency)}</span>
           </CardHeaderField>
         </div>
 
@@ -142,7 +145,7 @@ export const CardHeaderBudget = ({
             label="Нужно ещё до конца сметы"
             hint="Смета со скидкой плюс допработы в бюджете минус поступления на работы (с учётом переводов)"
           >
-            <span className="text-amber-700">{formatMoney(stillNeededForWorks)}</span>
+            <span className="text-amber-700">{formatMoney(stillNeededForWorks, currency)}</span>
           </CardHeaderField>
         </div>
       </div>

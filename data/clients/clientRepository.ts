@@ -9,9 +9,34 @@ import type {
   IClientCardDetails,
   IUpdateClientCardInput,
   IClientInviteInfo,
+  IProject,
   IProjectManager,
 } from '@/domain/clients';
-import { Prisma } from '@prisma/client';
+import { Prisma, type ProjectCurrency, type ProjectStatus } from '@prisma/client';
+
+const mapProject = (project: {
+  id: number;
+  clientId: number;
+  number: string;
+  name: string;
+  address: string;
+  status: ProjectStatus;
+  currency: ProjectCurrency;
+  startDate: Date | null;
+  managerId: number;
+  updatedAt: Date;
+}): IProject => ({
+  id: project.id,
+  clientId: project.clientId,
+  number: project.number,
+  name: project.name,
+  address: project.address,
+  status: project.status,
+  currency: project.currency,
+  startDate: project.startDate,
+  managerId: project.managerId,
+  updatedAt: project.updatedAt,
+});
 
 const projectCardInclude = {
   ...projectFinanceQueryInclude,
@@ -101,6 +126,7 @@ export const clientRepository: IClientRepository = {
         fullName: client.fullName,
         address: project?.address || '',
         projectStatus: project?.status || null,
+        currency: project?.currency || null,
         estimateTotal: finance?.estimateTotal ?? 0,
         receivedTotal: finance?.receivedTotal ?? 0,
         masteredTotal: finance?.masteredTotal ?? 0,
@@ -165,19 +191,7 @@ export const clientRepository: IClientRepository = {
       inviteToken: client.inviteToken,
       userEmail: null,
       manager: mapProjectManager(project?.manager),
-      project: project
-        ? {
-            id: project.id,
-            clientId: project.clientId,
-            number: project.number,
-            name: project.name,
-            address: project.address,
-            status: project.status,
-            startDate: project.startDate,
-            managerId: project.managerId,
-            updatedAt: project.updatedAt,
-          }
-        : null,
+      project: project ? mapProject(project) : null,
       estimateBase: finance?.estimateBase ?? 0,
       estimateDiscountPercent: finance?.estimateDiscountPercent ?? null,
       estimateDiscount: finance?.estimateDiscount ?? 0,
@@ -212,19 +226,7 @@ export const clientRepository: IClientRepository = {
       email: client.email,
       userId: client.userId,
       inviteToken: client.inviteToken,
-      project: client.projects[0]
-        ? {
-            id: client.projects[0].id,
-            clientId: client.projects[0].clientId,
-            number: client.projects[0].number,
-            name: client.projects[0].name,
-            address: client.projects[0].address,
-            status: client.projects[0].status,
-            startDate: client.projects[0].startDate,
-            managerId: client.projects[0].managerId,
-            updatedAt: client.projects[0].updatedAt,
-          }
-        : null,
+      project: client.projects[0] ? mapProject(client.projects[0]) : null,
     };
   },
 
@@ -240,6 +242,7 @@ export const clientRepository: IClientRepository = {
             name: input.projectName,
             address: input.address || '',
             status: input.projectStatus,
+            currency: input.currency,
             startDate: input.startDate,
             managerId,
           },
@@ -264,17 +267,7 @@ export const clientRepository: IClientRepository = {
       email: client.email,
       userId: client.userId,
       inviteToken: client.inviteToken,
-      project: {
-        id: project.id,
-        clientId: project.clientId,
-        number: project.id.toString(),
-        name: project.name,
-        address: project.address,
-        status: project.status,
-        startDate: project.startDate,
-        managerId: project.managerId,
-        updatedAt: project.updatedAt,
-      },
+      project: mapProject({ ...project, number: project.id.toString() }),
     };
   },
 
@@ -304,19 +297,7 @@ export const clientRepository: IClientRepository = {
       inviteToken: client.inviteToken,
       userEmail: client.user?.email || null,
       manager: mapProjectManager(project?.manager),
-      project: project
-        ? {
-            id: project.id,
-            clientId: project.clientId,
-            number: project.number,
-            name: project.name,
-            address: project.address,
-            status: project.status,
-            startDate: project.startDate,
-            managerId: project.managerId,
-            updatedAt: project.updatedAt,
-          }
-        : null,
+      project: project ? mapProject(project) : null,
       estimateBase: null,
       estimateDiscountPercent: null,
       estimateDiscount: null,
@@ -351,6 +332,7 @@ export const clientRepository: IClientRepository = {
           name: input.projectName,
           address: input.address.trim(),
           status: input.projectStatus,
+          currency: input.currency,
           startDate: input.startDate,
         },
       }),

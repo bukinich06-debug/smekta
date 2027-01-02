@@ -46,6 +46,7 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
       projectName: data.project?.name || '',
       address: data.project?.address || '',
       projectStatus: data.project?.status || 'PLANNING',
+      currency: data.project?.currency || 'RUB',
       startDate: data.project?.startDate || null,
       managerId: data.project?.managerId || 0,
     },
@@ -137,7 +138,7 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
           userEmail={data.userEmail}
         />
 
-        <CardTabs projectId={data.project.id} />
+        <CardTabs projectId={data.project.id} currency={data.project.currency} />
       </div>
     </BudgetRefetchProvider>
   );

@@ -1,4 +1,4 @@
-import type { ProjectStatus } from '@prisma/client';
+import type { ProjectCurrency, ProjectStatus } from '@prisma/client';
 
 export interface IClient {
   id: number;
@@ -16,6 +16,7 @@ export interface IProject {
   name: string;
   address: string;
   status: ProjectStatus;
+  currency: ProjectCurrency;
   startDate: Date | null;
   managerId: number;
   updatedAt: Date;
@@ -30,6 +31,7 @@ export interface IClientListItem {
   fullName: string;
   address: string;
   projectStatus: ProjectStatus | null;
+  currency: ProjectCurrency | null;
   estimateTotal: number;
   receivedTotal: number;
   masteredTotal: number;
@@ -46,6 +48,7 @@ export interface ICreateClientInput {
   address: string;
   projectName: string;
   projectStatus: ProjectStatus;
+  currency: ProjectCurrency;
   startDate: Date | null;
 }
 
@@ -103,6 +106,7 @@ export interface IUpdateClientCardInput {
   projectName: string;
   address: string;
   projectStatus: ProjectStatus;
+  currency: ProjectCurrency;
   startDate: Date | null;
   managerId: number;
 }

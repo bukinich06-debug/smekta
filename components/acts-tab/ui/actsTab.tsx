@@ -1,12 +1,15 @@
 'use client';
 
+import type { TProjectCurrency } from '@/lib/currency';
 import { useActs } from '../hooks/useActs';
 import { usePdfDownload } from '@/components/shared/hooks/usePdfDownload';
 import { ActForm } from './actForm';
 import { ActRow } from './actRow';
 
+
 interface IActsTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const ActsTab = ({ projectId }: IActsTabProps) => {

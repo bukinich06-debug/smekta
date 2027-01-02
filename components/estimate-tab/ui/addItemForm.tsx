@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useCurrency } from '@/components/shared/currency';
+import { getCurrencySymbol } from '@/lib/currency';
 
 interface IAddItemFormProps {
   sectionId: number;
@@ -15,6 +17,8 @@ interface IAddItemFormProps {
 }
 
 export const AddItemForm = ({ onAdd, onCancel }: IAddItemFormProps) => {
+  const currency = useCurrency();
+  const symbol = getCurrencySymbol(currency);
   const [formData, setFormData] = useState({
     name: '',
     unit: '',
@@ -89,7 +93,7 @@ export const AddItemForm = ({ onAdd, onCancel }: IAddItemFormProps) => {
         </div>
         <div>
           <label htmlFor="itemUnitPrice" className="block text-sm font-medium text-gray-700 mb-1">
-            Цена за единицу (₽)
+            Цена за единицу ({symbol})
           </label>
           <input
             type="number"
@@ -104,7 +108,7 @@ export const AddItemForm = ({ onAdd, onCancel }: IAddItemFormProps) => {
         </div>
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Сумма (₽)
+            Сумма ({symbol})
           </label>
           <div className="px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700">
             {(parseFloat(formData.quantity || '0') * parseFloat(formData.unitPrice || '0')).toFixed(2)}

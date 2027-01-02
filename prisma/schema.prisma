@@ -22,6 +22,14 @@ enum ProjectStatus {
   @@map("project_status")
 }
 
+enum ProjectCurrency {
+  BYN
+  USD
+  RUB
+
+  @@map("project_currency")
+}
+
 enum EstimateItemStatus {
   DRAFT
   AGREED
@@ -210,6 +218,7 @@ model Project {
   name      String
   address   String
   status    ProjectStatus @default(PLANNING)
+  currency  ProjectCurrency @default(RUB)
   startDate DateTime?
   managerId       Int
   manager         User          @relation("ProjectManager", fields: [managerId], references: [id], onDelete: Restrict)

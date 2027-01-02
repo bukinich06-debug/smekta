@@ -1,12 +1,15 @@
 'use client';
 
+import type { TProjectCurrency } from '@/lib/currency';
 import { useExtraWorks } from '../hooks/useExtraWorks';
 import { ExtraWorksTotals } from './extraWorksTotals';
 import { ExtraWorkForm } from './extraWorkForm';
 import { ExtraWorkRow } from './extraWorkRow';
 
+
 interface IExtraWorksTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const ExtraWorksTab = ({ projectId }: IExtraWorksTabProps) => {

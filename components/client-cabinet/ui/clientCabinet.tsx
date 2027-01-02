@@ -74,6 +74,7 @@ export const ClientCabinet = ({
       <CardHeader data={data} role="client" />
       <CabinetTabs
         projectId={data.project.id}
+        currency={data.project.currency}
         estimate={estimateData}
         tz={tz}
         receipts={receiptsData}

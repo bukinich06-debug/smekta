@@ -1,13 +1,16 @@
 'use client';
 
+import type { TProjectCurrency } from '@/lib/currency';
 import { useReceipts } from '../hooks/useReceipts';
 import { ReceiptsTotals } from './receiptsTotals';
 import { ReceiptsFilters } from './receiptsFilters';
 import { ReceiptForm } from './receiptForm';
 import { ReceiptRow } from './receiptRow';
 
+
 interface IReceiptsTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const ReceiptsTab = ({ projectId }: IReceiptsTabProps) => {

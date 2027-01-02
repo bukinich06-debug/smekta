@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { useEstimateImport } from '../hooks/useEstimateImport';
 import type { IEstimateImportPreviewSection, IEstimateImportPreviewItem } from '@/domain/estimate-import';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IEstimateImportModalProps {
   projectId: number;
@@ -11,6 +12,7 @@ interface IEstimateImportModalProps {
 }
 
 export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimateImportModalProps) => {
+  const formatMoney = useFormatMoney(2);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [selectedSheet, setSelectedSheet] = useState<string>('');
@@ -146,14 +148,6 @@ export const EstimateImportModal = ({ projectId, onClose, onSuccess }: IEstimate
         }, 0)
       );
     }, 0);
-  };
-
-  const formatMoney = (value: number) => {
-    return new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: 'RUB',
-      minimumFractionDigits: 2,
-    }).format(value);
   };
 
   return (

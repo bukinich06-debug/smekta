@@ -1,10 +1,10 @@
-import { formatMoney } from './formatMoney';
+import { formatMoney, type TProjectCurrency } from '@/lib/currency';
 
-export const formatDiffText = (diff: number | null): string => {
+export const formatDiffText = (diff: number | null, currency: TProjectCurrency): string => {
   if (diff === null) return '—';
-  if (diff > 0) return `+${formatMoney(diff)}`;
-  if (diff < 0) return `−${formatMoney(Math.abs(diff))}`;
-  return formatMoney(0);
+  if (diff > 0) return `+${formatMoney(diff, currency, 2)}`;
+  if (diff < 0) return `−${formatMoney(Math.abs(diff), currency, 2)}`;
+  return formatMoney(0, currency, 2);
 };
 
 export const diffClassName = (diff: number | null): string => {
