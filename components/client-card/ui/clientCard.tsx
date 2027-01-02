@@ -72,6 +72,7 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
           name: savedData.projectName,
           address: savedData.address,
           status: savedData.projectStatus,
+          currency: savedData.currency,
           startDate: savedData.startDate,
           managerId: savedData.managerId,
         }

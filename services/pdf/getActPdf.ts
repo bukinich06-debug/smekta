@@ -45,6 +45,7 @@ export const getActPdf = async (
       comment: act.comment,
       clientName: meta.clientName,
       address: meta.address,
+      currency: meta.currency,
       items: act.items.map((item) => ({
         name: item.name,
         unit: item.unit,

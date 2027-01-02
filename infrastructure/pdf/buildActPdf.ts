@@ -1,4 +1,5 @@
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
+import type { TProjectCurrency } from '@/lib/currency';
 import { formatPdfDate, formatPdfMoney, formatPdfQty } from './formatMoney';
 
 export interface IActPdfItem {
@@ -17,13 +18,10 @@ export interface IActPdfInput {
   comment: string | null;
   clientName: string;
   address: string | null;
+  currency: TProjectCurrency;
   items: IActPdfItem[];
   totalAmount: number;
 }
-
-const money = (value: number) => formatPdfMoney(value);
-const qty = (value: string) => formatPdfQty(value);
-const price = (value: string) => formatPdfMoney(parseFloat(value) || 0);
 
 const headerCell = (text: string, align: 'left' | 'right' | 'center' = 'left'): TableCell => ({
   text,
@@ -40,6 +38,9 @@ const cell = (text: string, align: 'left' | 'right' | 'center' = 'left'): TableC
 });
 
 export const buildActPdfDoc = (input: IActPdfInput): TDocumentDefinitions => {
+  const money = (value: number) => formatPdfMoney(value, input.currency);
+  const qty = (value: string) => formatPdfQty(value);
+  const price = (value: string) => formatPdfMoney(parseFloat(value) || 0, input.currency);
   const titleParts = [`Акт выполненных работ № ${input.number}`];
   if (input.stage?.trim()) titleParts.push(`Этап: ${input.stage.trim()}`);
 

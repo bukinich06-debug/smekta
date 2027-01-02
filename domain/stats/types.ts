@@ -1,14 +1,16 @@
-import type { ProjectStatus } from '@prisma/client';
+import type { ProjectCurrency, ProjectStatus } from '@prisma/client';
 
 export interface IAdminStatsFilters {
   projectId?: number;
   status?: ProjectStatus;
+  currency?: ProjectCurrency;
 }
 
 export interface IAdminStatsProjectOption {
   id: number;
   clientId: number;
   label: string;
+  currency: ProjectCurrency;
 }
 
 export interface IAdminStatsSummary {
@@ -48,6 +50,8 @@ export interface IAdminStats {
   sections: IAdminStatsSectionRow[];
   topProfitable: IAdminStatsWorkRow[];
   losses: IAdminStatsWorkRow[];
+  availableCurrencies: ProjectCurrency[];
+  selectedCurrency: ProjectCurrency;
 }
 
 export interface IAdminStatsProjectMeta {

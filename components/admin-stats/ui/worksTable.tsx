@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import type { IAdminStatsWorkRow } from '@/domain/stats';
+import type { TProjectCurrency } from '@/lib/currency';
 import { formatMargin, formatMoney, formatMoneySigned } from '../helpers/formatMoney';
 
 interface IWorksTableProps {
   title: string;
   accent: 'green' | 'red';
   rows: IAdminStatsWorkRow[];
+  currency: TProjectCurrency;
   emptyText: string;
 }
 
@@ -23,7 +25,7 @@ const badge = (row: IAdminStatsWorkRow) => {
   return null;
 };
 
-export const WorksTable = ({ title, accent, rows, emptyText }: IWorksTableProps) => {
+export const WorksTable = ({ title, accent, rows, currency, emptyText }: IWorksTableProps) => {
   const borderClass = accent === 'green' ? 'border-green-100' : 'border-red-100';
   const titleClass = accent === 'green' ? 'text-green-800' : 'text-red-800';
 
@@ -66,10 +68,14 @@ export const WorksTable = ({ title, accent, rows, emptyText }: IWorksTableProps)
                       {badge(row)}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap text-gray-800">{formatMoney(row.earned)}</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap text-gray-800">{formatMoney(row.spent)}</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap text-gray-800">
+                    {formatMoney(row.earned, currency)}
+                  </td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap text-gray-800">
+                    {formatMoney(row.spent, currency)}
+                  </td>
                   <td className={`px-3 py-2 text-right whitespace-nowrap ${profitClass(row)}`}>
-                    {formatMoneySigned(row.profit)}
+                    {formatMoneySigned(row.profit, currency)}
                   </td>
                   <td className="px-3 py-2 text-right whitespace-nowrap text-gray-800">
                     {formatMargin(row.marginPercent)}

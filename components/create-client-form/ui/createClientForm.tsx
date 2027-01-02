@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCreateClient } from '../hooks/useCreateClient';
 import type { ProjectStatus } from '@prisma/client';
+import { PROJECT_CURRENCIES, type TProjectCurrency } from '@/lib/currency';
 
 export const CreateClientForm = () => {
   const { formData, updateField, submit, loading, error } = useCreateClient();
@@ -22,6 +23,33 @@ export const CreateClientForm = () => {
             {error}
           </div>
         )}
+
+        <div>
+          <p className="block text-sm font-medium text-gray-700 mb-2">Валюта проекта *</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Валюта проекта">
+            {PROJECT_CURRENCIES.map((option) => {
+              const selected = formData.currency === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-pressed={selected}
+                  onClick={() => updateField('currency', option.value as TProjectCurrency)}
+                  className={`rounded-lg border px-3 py-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    selected
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-gray-300 bg-white hover:border-blue-300'
+                  }`}
+                >
+                  <span className="block text-sm font-semibold text-gray-900">{option.shortLabel}</span>
+                  <span className="mt-1 block text-xs text-gray-600">{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div>
           <label htmlFor="projectName" className="block text-sm font-medium text-gray-700 mb-2">

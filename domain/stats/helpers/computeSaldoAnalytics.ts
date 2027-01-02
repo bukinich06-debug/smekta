@@ -138,6 +138,8 @@ export const computeSaldoAnalytics = (
     sections: buildSections(lines),
     topProfitable: buildTopProfitable(workRows),
     losses: buildLosses(workRows),
+    availableCurrencies: [],
+    selectedCurrency: 'RUB',
   };
 };
 

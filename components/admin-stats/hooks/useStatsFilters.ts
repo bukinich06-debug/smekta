@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { ProjectStatus } from '@prisma/client';
+import type { ProjectCurrency, ProjectStatus } from '@prisma/client';
 
 export interface IStatsFiltersState {
   projectId?: string;
   status?: ProjectStatus;
+  currency?: ProjectCurrency;
 }
 
 export const useStatsFilters = () => {
@@ -16,17 +17,25 @@ export const useStatsFilters = () => {
 
   const urlProjectId = searchParams.get('projectId') || '';
   const urlStatus = searchParams.get('status') || '';
+  const urlCurrency = searchParams.get('currency') || '';
 
   const [projectId, setProjectId] = useState(urlProjectId);
   const [status, setStatus] = useState(urlStatus);
+  const [currency, setCurrency] = useState(urlCurrency);
   const [syncedProjectId, setSyncedProjectId] = useState(urlProjectId);
   const [syncedStatus, setSyncedStatus] = useState(urlStatus);
+  const [syncedCurrency, setSyncedCurrency] = useState(urlCurrency);
 
-  if (!isPending && (urlProjectId !== syncedProjectId || urlStatus !== syncedStatus)) {
+  if (
+    !isPending &&
+    (urlProjectId !== syncedProjectId || urlStatus !== syncedStatus || urlCurrency !== syncedCurrency)
+  ) {
     setSyncedProjectId(urlProjectId);
     setSyncedStatus(urlStatus);
+    setSyncedCurrency(urlCurrency);
     setProjectId(urlProjectId);
     setStatus(urlStatus);
+    setCurrency(urlCurrency);
   }
 
   const updateFilters = (updates: Partial<IStatsFiltersState>) => {
@@ -39,8 +48,8 @@ export const useStatsFilters = () => {
 
     if ('projectId' in updates) setOrDelete('projectId', updates.projectId);
     if ('status' in updates) setOrDelete('status', updates.status);
+    if ('currency' in updates) setOrDelete('currency', updates.currency);
 
-    // Drop legacy date filters if present
     params.delete('dateFrom');
     params.delete('dateTo');
 
@@ -58,6 +67,8 @@ export const useStatsFilters = () => {
     setProjectId,
     status,
     setStatus,
+    currency,
+    setCurrency,
     hasActiveFilters,
   };
 };

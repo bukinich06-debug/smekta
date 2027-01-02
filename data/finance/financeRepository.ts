@@ -2,6 +2,7 @@ import { dbClient } from '@/data/shared/dbClient';
 import { lockProjectFinance } from '@/data/shared/projectFinanceLock';
 import { finishMaterialsWalletMutation } from '@/data/receipts/deposit/applyMaterialsWalletSideEffects';
 import { getMaterialsWalletBalance } from '@/data/receipts/helpers/materialsWalletBalance';
+import { getCurrencySymbol } from '@/lib/currency';
 import { ActivityAction } from '@prisma/client';
 import type {
   IFinanceRepository,
@@ -130,8 +131,12 @@ const snapshotTransfer = (row: {
 const formatHistoryDetail = (
   entityType: string,
   action: ActivityAction,
-  changes: Record<string, unknown> | null
+  changes: Record<string, unknown> | null,
+  currencySymbol: string
 ): { label: string; detail: string } => {
+  const money = (value: number | undefined) =>
+    value === undefined ? '—' : `${value} ${currencySymbol}`;
+
   if (entityType === PROJECT_INFLOW_ENTITY_TYPE) {
     const before = changes?.before as { amount?: number; purpose?: string } | undefined;
     const after = changes?.after as { amount?: number; purpose?: string } | undefined;
@@ -140,14 +145,14 @@ const formatHistoryDetail = (
     if (action === ActivityAction.DELETE) {
       return {
         label: 'Поступление удалено',
-        detail: `${amount ?? '—'} ₽`,
+        detail: money(amount),
       };
     }
 
     if (action === ActivityAction.CREATE) {
       return {
         label: 'Поступление добавлено',
-        detail: `${amount ?? '—'} ₽`,
+        detail: money(amount),
       };
     }
 
@@ -155,7 +160,10 @@ const formatHistoryDetail = (
     const next = after?.amount;
     return {
       label: 'Поступление изменено',
-      detail: prev !== undefined && next !== undefined ? `${prev} ₽ → ${next} ₽` : `${next ?? prev} ₽`,
+      detail:
+        prev !== undefined && next !== undefined
+          ? `${money(prev)} → ${money(next)}`
+          : money(next ?? prev),
     };
   }
 
@@ -166,14 +174,14 @@ const formatHistoryDetail = (
   if (action === ActivityAction.DELETE) {
     return {
       label: 'Перевод удалён',
-      detail: `${amount ?? '—'} ₽`,
+      detail: money(amount),
     };
   }
 
   if (action === ActivityAction.CREATE) {
     return {
       label: 'Перевод добавлен',
-      detail: `${amount ?? '—'} ₽`,
+      detail: money(amount),
     };
   }
 
@@ -181,7 +189,10 @@ const formatHistoryDetail = (
   const next = after?.amount;
   return {
     label: 'Перевод изменён',
-    detail: prev !== undefined && next !== undefined ? `${prev} ₽ → ${next} ₽` : `${next ?? prev} ₽`,
+    detail:
+      prev !== undefined && next !== undefined
+        ? `${money(prev)} → ${money(next)}`
+        : money(next ?? prev),
   };
 };
 
@@ -418,18 +429,31 @@ export const financeRepository: IFinanceRepository = {
   },
 
   async listMoneyHistory(projectId: number): Promise<IFinanceHistoryItem[]> {
-    const rows = await dbClient.activityLog.findMany({
-      where: {
-        projectId,
-        entityType: { in: [PROJECT_INFLOW_ENTITY_TYPE, WALLET_TRANSFER_ENTITY_TYPE] },
-      },
-      orderBy: { createdAt: 'desc' },
-      include: { user: { select: { name: true } } },
-    });
+    const [project, rows] = await Promise.all([
+      dbClient.project.findUnique({
+        where: { id: projectId },
+        select: { currency: true },
+      }),
+      dbClient.activityLog.findMany({
+        where: {
+          projectId,
+          entityType: { in: [PROJECT_INFLOW_ENTITY_TYPE, WALLET_TRANSFER_ENTITY_TYPE] },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true } } },
+      }),
+    ]);
+
+    const currencySymbol = getCurrencySymbol(project?.currency ?? 'RUB');
 
     return rows.map((row) => {
       const changes = row.changes as Record<string, unknown> | null;
-      const { label, detail } = formatHistoryDetail(row.entityType, row.action, changes);
+      const { label, detail } = formatHistoryDetail(
+        row.entityType,
+        row.action,
+        changes,
+        currencySymbol
+      );
 
       const after = changes?.after as { purpose?: string; fromWallet?: string; toWallet?: string } | undefined;
       const before = changes?.before as { purpose?: string } | undefined;

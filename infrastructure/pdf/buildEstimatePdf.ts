@@ -1,4 +1,5 @@
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
+import type { TProjectCurrency } from '@/lib/currency';
 import { formatPdfDate, formatPdfMoney, formatPdfQty } from './formatMoney';
 
 export interface IEstimatePdfItem {
@@ -16,6 +17,7 @@ export interface IEstimatePdfSection {
 export interface IEstimatePdfInput {
   clientName: string;
   address: string | null;
+  currency: TProjectCurrency;
   exportedAt: Date;
   sections: IEstimatePdfSection[];
   total: number;
@@ -23,10 +25,6 @@ export interface IEstimatePdfInput {
   discountAmount: number;
   totalAfterDiscount: number;
 }
-
-const money = (value: number) => formatPdfMoney(value);
-const qty = (value: string) => formatPdfQty(value);
-const price = (value: string) => formatPdfMoney(parseFloat(value) || 0);
 
 const headerCell = (text: string, align: 'left' | 'right' | 'center' = 'left'): TableCell => ({
   text,
@@ -43,6 +41,9 @@ const cell = (text: string, align: 'left' | 'right' | 'center' = 'left'): TableC
 });
 
 export const buildEstimatePdfDoc = (input: IEstimatePdfInput): TDocumentDefinitions => {
+  const money = (value: number) => formatPdfMoney(value, input.currency);
+  const qty = (value: string) => formatPdfQty(value);
+  const price = (value: string) => formatPdfMoney(parseFloat(value) || 0, input.currency);
   const body: TableCell[][] = [
     [
       headerCell('№', 'center'),

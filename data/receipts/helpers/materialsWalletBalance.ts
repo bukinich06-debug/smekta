@@ -28,7 +28,11 @@ export const assertMaterialsWalletNonNegative = async (
   if (balance >= 0) return;
 
   const allocated = await getTotalDepositAllocated(tx, projectId);
-  throw new MaterialsDepositInsufficientError(allocated);
+  const project = await tx.project.findUnique({
+    where: { id: projectId },
+    select: { currency: true },
+  });
+  throw new MaterialsDepositInsufficientError(allocated, project?.currency ?? 'RUB');
 };
 
 export const getMaterialsWalletBalance = async (

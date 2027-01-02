@@ -1,8 +1,9 @@
 'use client';
 
 import type { IUpdateClientCardInput } from '@/domain/clients';
-import type { ProjectStatus } from '@prisma/client';
+import type { ProjectCurrency, ProjectStatus } from '@prisma/client';
 import type { IAdminUser } from '@/services/users/listAdmins';
+import { PROJECT_CURRENCIES } from '@/lib/currency';
 
 interface ICardEditFormProps {
   formData: IUpdateClientCardInput;
@@ -125,6 +126,25 @@ export const CardEditForm = ({
               <option value="IN_PROGRESS">В работе</option>
               <option value="PAUSED">Приостановлен</option>
               <option value="COMPLETED">Завершён</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="currency" className="block text-sm font-medium text-gray-700 mb-1">
+              Валюта проекта *
+            </label>
+            <select
+              id="currency"
+              required
+              value={formData.currency}
+              onChange={(e) => updateField('currency', e.target.value as ProjectCurrency)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              {PROJECT_CURRENCIES.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </div>
 

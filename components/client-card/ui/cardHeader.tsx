@@ -1,6 +1,7 @@
 'use client';
 
 import type { IClientCardDetails, IProjectManager } from '@/domain/clients';
+import { getCurrencySymbol } from '@/lib/currency';
 import { formatDate } from '../helpers/formatDate';
 import { ProjectStatusBadge } from '@/components/project-status-badge';
 import { CardHeaderSection, CardHeaderField } from './cardHeaderSection';
@@ -62,6 +63,7 @@ const ObjectBlock = ({ data }: { data: IClientCardDetails }) => {
     <CardHeaderSection title="Объект">
       <div className="space-y-3">
         <CardHeaderField label="Название проекта">{data.project.name}</CardHeaderField>
+        <CardHeaderField label="Валюта">{getCurrencySymbol(data.project.currency)}</CardHeaderField>
         <CardHeaderField label="Адрес объекта">{data.project.address || '—'}</CardHeaderField>
         <CardHeaderField label="Статус проекта">
           <ProjectStatusBadge status={data.project.status} />
