@@ -16,7 +16,23 @@ export const auth = betterAuth({
         type: 'string',
         required: true,
         defaultValue: 'CLIENT',
-        input: false,
+        input: true,
+      },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (user.role !== 'ADMIN' && user.role !== 'CLIENT')
+            return { data: { ...user, role: 'CLIENT' } };
+        },
+      },
+      update: {
+        before: async (data) => {
+          const { role: _ignored, ...rest } = data;
+          return { data: rest };
+        },
       },
     },
   },
