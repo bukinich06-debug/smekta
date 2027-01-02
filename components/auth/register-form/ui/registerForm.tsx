@@ -16,6 +16,9 @@ export const RegisterForm = () => {
     setEmail,
     password,
     setPassword,
+    role,
+    setRole,
+    isInviteFlow,
     error,
     isLoading,
     handleSubmit,
@@ -28,6 +31,11 @@ export const RegisterForm = () => {
           <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
             Регистрация
           </h2>
+          {isInviteFlow && (
+            <p className="mt-2 text-center text-sm text-blue-700 bg-blue-50 rounded-md px-3 py-2">
+              Регистрация заказчика по приглашению
+            </p>
+          )}
           <p className="mt-2 text-center text-sm text-gray-600">
             Уже есть аккаунт?{' '}
             <Link href={loginHref} className="font-medium text-blue-600 hover:text-blue-500">
@@ -41,6 +49,55 @@ export const RegisterForm = () => {
               <p className="text-sm text-red-800">{error}</p>
             </div>
           )}
+
+          {!isInviteFlow && (
+            <fieldset>
+              <legend className="block text-sm font-medium text-gray-700 mb-2">
+                Кто вы?
+              </legend>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Роль">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={role === 'ADMIN'}
+                  aria-pressed={role === 'ADMIN'}
+                  onClick={() => setRole('ADMIN')}
+                  className={`text-left rounded-lg border px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    role === 'ADMIN'
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-gray-300 bg-white hover:border-blue-300'
+                  }`}
+                >
+                  <span className="block text-sm font-semibold text-gray-900">
+                    Я прораб / строитель
+                  </span>
+                  <span className="mt-1 block text-xs text-gray-600">
+                    Веду сметы, акты, финансы и объекты
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={role === 'CLIENT'}
+                  aria-pressed={role === 'CLIENT'}
+                  onClick={() => setRole('CLIENT')}
+                  className={`text-left rounded-lg border px-4 py-3 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    role === 'CLIENT'
+                      ? 'border-blue-600 bg-blue-50'
+                      : 'border-gray-300 bg-white hover:border-blue-300'
+                  }`}
+                >
+                  <span className="block text-sm font-semibold text-gray-900">
+                    Я заказчик
+                  </span>
+                  <span className="mt-1 block text-xs text-gray-600">
+                    Мне делают ремонт, смотрю смету и отчёты
+                  </span>
+                </button>
+              </div>
+            </fieldset>
+          )}
+
           <div className="rounded-md shadow-sm space-y-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
