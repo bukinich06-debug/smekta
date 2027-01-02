@@ -77,7 +77,10 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
       : null,
   };
 
-  const managerName = admins.find((a) => a.id === displayData.project!.managerId)?.name || 'Не указан';
+  const managerName =
+    admins.find((a) => a.id === displayData.project!.managerId)?.name ||
+    displayData.manager?.name ||
+    'Не указан';
 
   return (
     <BudgetRefetchProvider refetch={refetchBudget}>
@@ -129,7 +132,7 @@ export const ClientCard = ({ data, admins }: IClientCardProps) => {
 
         <ClientInvite
           clientId={data.id}
-          hasInviteToken={!!data.inviteToken}
+          inviteToken={data.inviteToken}
           userId={data.userId}
           userEmail={data.userEmail}
         />

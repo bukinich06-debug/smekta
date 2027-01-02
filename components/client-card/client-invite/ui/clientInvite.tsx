@@ -7,19 +7,22 @@ import { DisconnectConfirmModal } from './disconnectConfirmModal';
 
 interface IClientInviteProps {
   clientId: number;
-  hasInviteToken: boolean;
+  inviteToken: string | null;
   userId: number | null;
   userEmail: string | null;
 }
 
-export const ClientInvite = ({ clientId, hasInviteToken, userId, userEmail }: IClientInviteProps) => {
+export const ClientInvite = ({ clientId, inviteToken, userId, userEmail }: IClientInviteProps) => {
   const [disconnectedLocally, setDisconnectedLocally] = useState(false);
 
   const linkedUserId = disconnectedLocally ? null : userId;
   const linkedUserEmail = disconnectedLocally ? null : userEmail;
-  const hasActiveInvite = disconnectedLocally ? false : hasInviteToken;
+  const activeToken = disconnectedLocally ? null : inviteToken;
 
-  const { loading, error, inviteUrl, copied, generate, copyToClipboard } = useClientInvite({ clientId });
+  const { loading, error, inviteUrl, copied, generate, copyToClipboard } = useClientInvite({
+    clientId,
+    initialToken: activeToken,
+  });
 
   const {
     confirmOpen,
@@ -33,9 +36,11 @@ export const ClientInvite = ({ clientId, hasInviteToken, userId, userEmail }: IC
     onDisconnected: () => setDisconnectedLocally(true),
   });
 
+  const hasActiveInvite = Boolean(activeToken || inviteUrl);
+
   const getStatus = () => {
     if (linkedUserId && linkedUserEmail) return `Подключён: ${linkedUserEmail}`;
-    if (hasActiveInvite || inviteUrl) return 'Ссылка выдана, активна';
+    if (hasActiveInvite) return 'Ссылка выдана, активна';
     return 'Не подключён';
   };
 
@@ -73,17 +78,17 @@ export const ClientInvite = ({ clientId, hasInviteToken, userId, userEmail }: IC
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Пригласительная ссылка
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={inviteUrl}
                   readOnly
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-sm"
+                  className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-sm"
                 />
                 <button
                   type="button"
                   onClick={copyToClipboard}
-                  className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500"
+                  className="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 shrink-0"
                 >
                   {copied ? 'Скопировано' : 'Скопировать'}
                 </button>
@@ -97,8 +102,17 @@ export const ClientInvite = ({ clientId, hasInviteToken, userId, userEmail }: IC
             disabled={loading}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Генерация...' : 'Сгенерировать ссылку'}
+            {loading
+              ? 'Генерация...'
+              : hasActiveInvite
+                ? 'Сгенерировать новую ссылку'
+                : 'Сгенерировать ссылку'}
           </button>
+          {hasActiveInvite && (
+            <p className="mt-2 text-xs text-gray-500">
+              Новая ссылка деактивирует предыдущую.
+            </p>
+          )}
         </>
       )}
 

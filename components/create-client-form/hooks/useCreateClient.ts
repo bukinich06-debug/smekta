@@ -33,12 +33,12 @@ export const useCreateClient = () => {
     setError(null);
 
     try {
-      await apiFetch<{ client: IClientWithProject }>('/api/clients', {
+      const result = await apiFetch<{ client: IClientWithProject }>('/api/clients', {
         method: 'POST',
         body: JSON.stringify(formData),
       });
 
-      router.push('/admin/clients');
+      router.push(`/admin/clients/${result.client.id}?tab=estimate`);
       router.refresh();
     } catch (err: any) {
       setError(err.message || 'Неизвестная ошибка');

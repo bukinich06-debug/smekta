@@ -14,7 +14,7 @@ export const CreateClientForm = () => {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Создать заказчика</h1>
+      <h1 className="text-3xl font-bold text-gray-900 mb-6">Создать объект</h1>
 
       <form onSubmit={handleSubmit} className="bg-white shadow rounded-lg p-6 space-y-6">
         {error && (
@@ -22,62 +22,6 @@ export const CreateClientForm = () => {
             {error}
           </div>
         )}
-
-        <div>
-          <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
-            ФИО *
-          </label>
-          <input
-            type="text"
-            id="fullName"
-            required
-            value={formData.fullName}
-            onChange={(e) => updateField('fullName', e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-            Телефон *
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            required
-            value={formData.phone}
-            onChange={(e) => updateField('phone', e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-            E-mail *
-          </label>
-          <input
-            type="email"
-            id="email"
-            required
-            value={formData.email}
-            onChange={(e) => updateField('email', e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
-            Адрес объекта *
-          </label>
-          <input
-            type="text"
-            id="address"
-            required
-            value={formData.address}
-            onChange={(e) => updateField('address', e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
 
         <div>
           <label htmlFor="projectName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -89,6 +33,63 @@ export const CreateClientForm = () => {
             required
             value={formData.projectName}
             onChange={(e) => updateField('projectName', e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Квартира на Ленина"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
+            ФИО заказчика
+          </label>
+          <input
+            type="text"
+            id="fullName"
+            value={formData.fullName}
+            onChange={(e) => updateField('fullName', e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Можно добавить позже"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Если не указать, подставим название проекта.
+          </p>
+        </div>
+
+        <div>
+          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+            Телефон
+          </label>
+          <input
+            type="tel"
+            id="phone"
+            value={formData.phone}
+            onChange={(e) => updateField('phone', e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+            E-mail
+          </label>
+          <input
+            type="email"
+            id="email"
+            value={formData.email}
+            onChange={(e) => updateField('email', e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-2">
+            Адрес объекта
+          </label>
+          <input
+            type="text"
+            id="address"
+            value={formData.address}
+            onChange={(e) => updateField('address', e.target.value)}
             className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>

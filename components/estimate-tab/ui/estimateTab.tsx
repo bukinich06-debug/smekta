@@ -100,9 +100,9 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
         </div>
       )}
 
-      <div className="flex flex-wrap justify-between items-center gap-2 mb-6 min-w-0">
+      <div className="flex flex-col gap-3 mb-6 min-w-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h2 className="text-xl font-semibold text-gray-900 min-w-0">Смета проекта</h2>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2 w-full min-w-0 sm:w-auto sm:justify-end">
           <button
             type="button"
             disabled={pdf.isDownloading('estimate')}
@@ -113,18 +113,20 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
                 `smeta-project-${projectId}.pdf`
               )
             }
-            className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
+            className="px-3 py-2 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
           >
             {pdf.isDownloading('estimate') ? 'Скачивание...' : 'Скачать PDF'}
           </button>
           <button
+            type="button"
             onClick={() => setShowImportModal(true)}
-            className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="px-3 py-2 text-sm bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             Импорт сметы
           </button>
           {data && data.sections.length > 0 && (
             <button
+              type="button"
               onClick={() => {
                 const sectionIds = data.sections.map(s => s.id);
                 if (allCollapsed(sectionIds)) {
@@ -133,14 +135,15 @@ export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
                   collapseAll(sectionIds);
                 }
               }}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
+              className="px-3 py-2 text-sm bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500"
             >
               {allCollapsed(data.sections.map(s => s.id)) ? 'Развернуть все' : 'Свернуть все'}
             </button>
           )}
           <button
+            type="button"
             onClick={() => setShowAddSection(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             Добавить раздел
           </button>

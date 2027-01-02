@@ -7,9 +7,10 @@ export interface IAdminUser {
   name: string;
 }
 
-export const listAdmins = async (): Promise<IAdminUser[]> => {
-  const admins = await dbClient.user.findMany({
+export const listAdmins = async (userId: number): Promise<IAdminUser[]> => {
+  const admin = await dbClient.user.findFirst({
     where: {
+      id: userId,
       role: 'ADMIN',
       isActive: true,
     },
@@ -17,10 +18,7 @@ export const listAdmins = async (): Promise<IAdminUser[]> => {
       id: true,
       name: true,
     },
-    orderBy: {
-      name: 'asc',
-    },
   });
 
-  return admins;
+  return admin ? [admin] : [];
 };

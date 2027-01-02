@@ -11,6 +11,10 @@ interface IAdminStatsProps {
 export const AdminStats = ({ data }: IAdminStatsProps) => {
   if (!data) return <div className="text-gray-500">Не удалось загрузить статистику</div>;
 
+  const worksCount = data.sections.reduce((sum, section) => sum + section.worksCount, 0);
+  const lossesEmptyText =
+    worksCount === 0 ? 'Пока нет данных по работам' : 'Просадок нет — все работы в плюсе';
+
   return (
     <div className="min-w-0 overflow-x-hidden">
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">Статистика</h1>
@@ -28,7 +32,7 @@ export const AdminStats = ({ data }: IAdminStatsProps) => {
           title="Где просадка"
           accent="red"
           rows={data.losses}
-          emptyText="Просадок нет — все работы в плюсе"
+          emptyText={lossesEmptyText}
         />
       </div>
     </div>

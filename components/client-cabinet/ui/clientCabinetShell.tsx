@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { LogoutOverlay } from '@/components/auth/logout-overlay';
+import { SupportTelegramLink } from '@/components/shared/support-telegram-link';
 import { useClientLogout } from '../hooks/useClientLogout';
 
 interface IClientCabinetShellProps {
@@ -22,6 +23,7 @@ export const ClientCabinetShell = ({ userName, children }: IClientCabinetShellPr
             <p className="text-sm text-gray-500 truncate">{userName}</p>
           </div>
           <div className="flex flex-col items-end shrink-0 gap-1">
+            <SupportTelegramLink />
             <button
               type="button"
               onClick={handleLogout}

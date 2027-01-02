@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LogoutOverlay } from '@/components/auth/logout-overlay';
+import { SupportTelegramLink } from '@/components/shared/support-telegram-link';
 import { useAdminNav } from '../hooks/useAdminNav';
 
 interface IAdminLayoutProps {
@@ -49,6 +50,7 @@ export const AdminLayout = ({
               </div>
             </div>
             <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
+              <SupportTelegramLink className="hidden sm:inline text-sm text-gray-500 hover:text-blue-600" />
               <span className="text-sm text-gray-700 truncate max-w-[40vw] sm:max-w-none">{userName}</span>
               <div className="flex flex-col items-end shrink-0">
                 <button
@@ -84,6 +86,9 @@ export const AdminLayout = ({
               {item.label}
             </Link>
           ))}
+          <div className="px-3 py-2">
+            <SupportTelegramLink />
+          </div>
         </div>
       </div>
 
