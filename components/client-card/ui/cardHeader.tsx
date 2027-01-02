@@ -62,7 +62,7 @@ const ObjectBlock = ({ data }: { data: IClientCardDetails }) => {
     <CardHeaderSection title="Объект">
       <div className="space-y-3">
         <CardHeaderField label="Название проекта">{data.project.name}</CardHeaderField>
-        <CardHeaderField label="Адрес объекта">{data.project.address}</CardHeaderField>
+        <CardHeaderField label="Адрес объекта">{data.project.address || '—'}</CardHeaderField>
         <CardHeaderField label="Статус проекта">
           <ProjectStatusBadge status={data.project.status} />
         </CardHeaderField>

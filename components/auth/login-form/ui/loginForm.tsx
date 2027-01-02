@@ -1,13 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { SupportTelegramLink } from '@/components/shared/support-telegram-link';
+import { getSupportTelegramUrl } from '@/lib/supportTelegram';
 import { useLoginForm } from '../hooks/useLoginForm';
 
 export const LoginForm = () => {
   const searchParams = useSearchParams();
   const callback = searchParams.get('callback');
   const registerHref = callback ? `/register?callback=${encodeURIComponent(callback)}` : '/register';
+  const supportUrl = getSupportTelegramUrl();
+  const [showForgotHint, setShowForgotHint] = useState(false);
 
   const {
     email,
@@ -69,6 +74,32 @@ export const LoginForm = () => {
                 className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
                 placeholder="Ваш пароль"
               />
+              <button
+                type="button"
+                onClick={() => setShowForgotHint((open) => !open)}
+                className="mt-2 text-sm text-blue-600 hover:text-blue-500"
+              >
+                Забыли пароль?
+              </button>
+              {showForgotHint && (
+                <div className="mt-2 rounded-md bg-blue-50 border border-blue-100 px-3 py-2 text-sm text-blue-900">
+                  {supportUrl ? (
+                    <div className="space-y-2">
+                      <p>Напишите в поддержку в Telegram — поможем восстановить доступ.</p>
+                      <a
+                        href={supportUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                      >
+                        Открыть Telegram
+                      </a>
+                    </div>
+                  ) : (
+                    <p>Обратитесь к администратору сервиса, чтобы сбросить пароль.</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -82,6 +113,10 @@ export const LoginForm = () => {
             </button>
           </div>
         </form>
+
+        <div className="text-center">
+          <SupportTelegramLink />
+        </div>
       </div>
     </div>
   );

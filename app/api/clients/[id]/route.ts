@@ -42,7 +42,13 @@ export const PATCH = async (request: Request, context: IRouteContext) => {
 
   if (!projectId) return errorResponse('projectId обязателен', 400);
 
-  const result = await updateClientCard(clientId, projectId, input, session.user.id);
+  // managerId is immutable — always the authenticated foreman
+  const result = await updateClientCard(
+    clientId,
+    projectId,
+    { ...input, managerId: session.user.id },
+    session.user.id
+  );
 
   if (!result.ok) return errorResponse(result.error || 'Ошибка обновления', 400);
 

@@ -8,13 +8,22 @@ import { ProjectStatusBadge } from '@/components/project-status-badge';
 
 interface IClientsTableProps {
   items: IClientListItem[];
+  hasFilters?: boolean;
 }
 
-export const ClientsTable = ({ items }: IClientsTableProps) => {
+export const ClientsTable = ({ items, hasFilters = false }: IClientsTableProps) => {
   if (items.length === 0) {
     return (
       <div className="text-center py-12 bg-white rounded-lg shadow">
-        <p className="text-gray-500">Заказчики не найдены</p>
+        <p className="text-gray-500 mb-3">Заказчики не найдены</p>
+        {hasFilters && (
+          <Link
+            href="/admin/clients"
+            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+          >
+            Сбросить фильтры
+          </Link>
+        )}
       </div>
     );
   }

@@ -20,11 +20,12 @@ export const updateClientCard = async (
   const ownProject = await ownsProject(userId, projectId);
   if (!ownClient || !ownProject) return { ok: false, error: 'Заказчик не найден' };
 
-  const errors = validateUpdateClientCard(input);
+  const safeInput: IUpdateClientCardInput = { ...input, managerId: userId };
+  const errors = validateUpdateClientCard(safeInput);
   if (errors.length > 0) return { ok: false, error: errors.join('; ') };
 
   try {
-    await clientRepository.updateCard(clientId, projectId, input);
+    await clientRepository.updateCard(clientId, projectId, safeInput);
     return { ok: true };
   } catch (err) {
     console.error('Ошибка при обновлении карточки:', err);

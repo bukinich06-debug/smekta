@@ -9,7 +9,7 @@ export const GET = async () => {
   const roleError = requireRole(session, 'ADMIN');
   if (roleError) return roleError;
 
-  const admins = await listAdmins();
+  const admins = await listAdmins(session.user.id);
 
   return NextResponse.json(admins);
 };

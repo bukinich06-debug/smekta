@@ -22,7 +22,7 @@ const AdminClientDetailPage = async ({ params }: IPageProps) => {
 
   const [data, admins] = await Promise.all([
     getClientCard(clientId, session.user.id),
-    listAdmins(),
+    listAdmins(session.user.id),
   ]);
 
   if (!data) notFound();

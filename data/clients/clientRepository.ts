@@ -232,13 +232,13 @@ export const clientRepository: IClientRepository = {
     const client = await dbClient.client.create({
       data: {
         fullName: input.fullName,
-        phone: input.phone,
-        email: input.email,
+        phone: input.phone || null,
+        email: input.email || null,
         projects: {
           create: {
             number: '',
             name: input.projectName,
-            address: input.address,
+            address: input.address || '',
             status: input.projectStatus,
             startDate: input.startDate,
             managerId,
@@ -341,15 +341,15 @@ export const clientRepository: IClientRepository = {
         where: { id: clientId },
         data: {
           fullName: input.fullName,
-          phone: input.phone,
-          email: input.email,
+          phone: input.phone.trim() || null,
+          email: input.email.trim() || null,
         },
       }),
       dbClient.project.update({
         where: { id: projectId },
         data: {
           name: input.projectName,
-          address: input.address,
+          address: input.address.trim(),
           status: input.projectStatus,
           startDate: input.startDate,
         },
