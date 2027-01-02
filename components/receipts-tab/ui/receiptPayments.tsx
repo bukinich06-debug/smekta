@@ -2,7 +2,7 @@
 
 import type { IReceipt } from '@/domain/receipts';
 import { getPaymentSourceLabel } from '@/domain/receipts';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { formatDate, toInputDate, parseInputDate } from '../helpers/formatDate';
 import { useState } from 'react';
 import { ReceiptAttachments } from '../receipt-attachments';
@@ -28,6 +28,7 @@ export const ReceiptPayments = ({
   onReloadFiles,
   filesLoading = false,
 }: IReceiptPaymentsProps) => {
+  const formatMoney = useFormatMoney(2);
   const [showPartial, setShowPartial] = useState(false);
   const [partialAmount, setPartialAmount] = useState('');
   const [paymentDate, setPaymentDate] = useState(toInputDate(new Date()));

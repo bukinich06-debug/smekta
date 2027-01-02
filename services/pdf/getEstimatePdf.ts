@@ -28,6 +28,7 @@ export const getEstimatePdf = async (projectId: number, user: IAuthUser): Promis
     buildEstimatePdfDoc({
       clientName: meta.clientName,
       address: meta.address,
+      currency: meta.currency,
       exportedAt: new Date(),
       sections: estimate.sections.map((section) => ({
         name: section.name,

@@ -1,13 +1,16 @@
 'use client';
 
+import type { TProjectCurrency } from '@/lib/currency';
 import { useFinanceTab } from '../hooks/useFinanceTab';
 import { WalletBalances } from './walletBalances';
 import { InflowsPanel } from './inflowsPanel';
 import { LedgerPanel } from './ledgerPanel';
 import { FinanceHistoryList } from './financeHistoryList';
 
+
 interface IFinanceTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const FinanceTab = ({ projectId }: IFinanceTabProps) => {

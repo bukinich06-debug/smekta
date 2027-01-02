@@ -17,6 +17,25 @@ const projectLabel = (clientName: string, address: string | null, number: string
   return `${clientName} · ${number}`;
 };
 
+const CURRENCY_ORDER = ['BYN', 'USD', 'RUB'] as const;
+
+const pickDefaultCurrency = (
+  counts: Map<string, number>
+): (typeof CURRENCY_ORDER)[number] => {
+  let best: (typeof CURRENCY_ORDER)[number] = 'RUB';
+  let bestCount = -1;
+
+  for (const currency of CURRENCY_ORDER) {
+    const count = counts.get(currency) ?? 0;
+    if (count > bestCount) {
+      best = currency;
+      bestCount = count;
+    }
+  }
+
+  return best;
+};
+
 const saldoSelect = {
   id: true,
   clientId: true,
@@ -24,6 +43,7 @@ const saldoSelect = {
   name: true,
   address: true,
   status: true,
+  currency: true,
   estimateDiscountPercent: true,
   client: { select: { fullName: true } },
   estimateSections: {
@@ -164,17 +184,43 @@ export const statsRepository: IStatsRepository = {
         number: true,
         name: true,
         address: true,
+        currency: true,
         client: { select: { fullName: true } },
       },
     });
 
-    const projects: IAdminStatsProjectOption[] = allProjects.map((project) => ({
-      id: project.id,
-      clientId: project.clientId,
-      label: projectLabel(project.client.fullName, project.address, project.number),
-    }));
+    const currencyCounts = new Map<string, number>();
+    for (const project of allProjects) {
+      currencyCounts.set(project.currency, (currencyCounts.get(project.currency) ?? 0) + 1);
+    }
 
-    const scopedWhere: Prisma.ProjectWhereInput = { managerId };
+    const availableCurrencies = CURRENCY_ORDER.filter((currency) => (currencyCounts.get(currency) ?? 0) > 0);
+
+    let selectedCurrency =
+      filters.currency && availableCurrencies.includes(filters.currency)
+        ? filters.currency
+        : availableCurrencies.length > 0
+          ? pickDefaultCurrency(currencyCounts)
+          : 'RUB';
+
+    if (filters.projectId) {
+      const selectedProject = allProjects.find((project) => project.id === filters.projectId);
+      if (selectedProject) selectedCurrency = selectedProject.currency;
+    }
+
+    const projects: IAdminStatsProjectOption[] = allProjects
+      .filter((project) => project.currency === selectedCurrency)
+      .map((project) => ({
+        id: project.id,
+        clientId: project.clientId,
+        currency: project.currency,
+        label: projectLabel(project.client.fullName, project.address, project.number),
+      }));
+
+    const scopedWhere: Prisma.ProjectWhereInput = {
+      managerId,
+      currency: selectedCurrency,
+    };
     if (filters.status) scopedWhere.status = filters.status;
     if (filters.projectId) scopedWhere.id = filters.projectId;
 
@@ -185,6 +231,10 @@ export const statsRepository: IStatsRepository = {
     });
 
     const lines = scopedProjects.flatMap(collectCountedLines);
-    return computeSaldoAnalytics(projects, lines);
+    return {
+      ...computeSaldoAnalytics(projects, lines),
+      availableCurrencies,
+      selectedCurrency,
+    };
   },
 };

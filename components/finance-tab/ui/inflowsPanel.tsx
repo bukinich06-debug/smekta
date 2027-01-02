@@ -3,7 +3,7 @@
 import type { IProjectInflow, IWalletTransfer } from '@/domain/finance';
 import { getInflowPurposeLabel, getWalletLabel } from '@/domain/finance';
 import { formatDate } from '../helpers/formatDate';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { InflowForm } from './inflowForm';
 import { TransferForm } from './transferForm';
 
@@ -77,8 +77,11 @@ export const InflowsPanel = ({
   onDeleteTransfer,
   onEditInflow,
   onEditTransfer,
-}: IInflowsPanelProps) => (
-  <div>
+}: IInflowsPanelProps) => {
+  const formatMoney = useFormatMoney(2);
+
+  return (
+    <div>
     <div className="flex flex-wrap gap-2 justify-between items-center mb-3">
       <h3 className="text-lg font-semibold text-gray-900">Поступления</h3>
       {!readOnly && !showInflowForm && !showTransferForm && !editingInflow && !editingTransfer && (
@@ -221,4 +224,5 @@ export const InflowsPanel = ({
       )}
     </div>
   </div>
-);
+  );
+};

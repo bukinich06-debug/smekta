@@ -1,10 +1,7 @@
-export const formatPdfMoney = (amount: number): string =>
-  new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+import { formatMoney, type TProjectCurrency } from '@/lib/currency';
+
+export const formatPdfMoney = (amount: number, currency: TProjectCurrency): string =>
+  formatMoney(amount, currency, 2);
 
 export const formatPdfQty = (value: string | number): string => {
   const n = typeof value === 'number' ? value : parseFloat(value);

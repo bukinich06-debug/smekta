@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { IAct, IActPickerSection } from '@/domain/acts';
 import { sumActItems } from '@/domain/acts';
 import { toInputDate } from '../helpers/formatDate';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { ActItemPicker } from './actItemPicker';
 
 export interface IActFormValues {
@@ -34,6 +34,7 @@ export const ActForm = ({
   onCancel,
   submitLabel,
 }: IActFormProps) => {
+  const formatMoney = useFormatMoney(2);
   const [values, setValues] = useState<IActFormValues>(() => {
     if (!initial) {
       return {

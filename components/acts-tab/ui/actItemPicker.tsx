@@ -1,7 +1,7 @@
 'use client';
 
 import type { IActPickerSection } from '@/domain/acts';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IActItemPickerProps {
   sections: IActPickerSection[];
@@ -16,6 +16,7 @@ export const ActItemPicker = ({
   editingActId,
   onChange,
 }: IActItemPickerProps) => {
+  const formatMoney = useFormatMoney(2);
   const toggle = (itemId: number, disabled: boolean) => {
     if (disabled) return;
 

@@ -14,9 +14,12 @@ import { ClientActsTab } from '../client-acts';
 import type { IClientProjectFinance } from '@/domain/finance';
 import { ClientFinanceTab } from '../client-finance';
 import { ClientPhotosTab } from '../client-photos';
+import { CurrencyProvider } from '@/components/shared/currency';
+import type { TProjectCurrency } from '@/lib/currency';
 
 interface ICabinetTabsProps {
   projectId: number;
+  currency: TProjectCurrency;
   estimate: IClientProjectEstimate;
   tz: IProjectTz | null;
   receipts: IProjectReceipts;
@@ -27,6 +30,7 @@ interface ICabinetTabsProps {
 
 export const CabinetTabs = ({
   projectId,
+  currency,
   estimate,
   tz,
   receipts,
@@ -67,24 +71,26 @@ export const CabinetTabs = ({
       </div>
 
       <div className="p-4 sm:p-6 min-w-0">
-        {activeTab === 'estimate' && <ClientEstimateTab data={estimate} />}
-        {activeTab === 'tz' && tz && <ClientTzTab tz={tz} />}
-        {activeTab === 'tz' && !tz && (
-          <p className="text-gray-500">Данные ТЗ недоступны.</p>
-        )}
-        {activeTab === 'receipts' && <ClientReceiptsTab data={receipts} />}
-        {activeTab === 'extra' && <ClientExtraWorksTab data={extraWorks} />}
-        {activeTab === 'acts' && <ClientActsTab data={acts} />}
-        {activeTab === 'finance' && finance && <ClientFinanceTab data={finance} />}
-        {activeTab === 'finance' && !finance && (
-          <p className="text-gray-500">Данные по финансам недоступны.</p>
-        )}
-        {activeTab === 'photos' && <ClientPhotosTab projectId={projectId} />}
-        {isPlaceholder && (
-          <div className="text-center text-gray-500 py-8">
-            <p className="text-lg">Скоро</p>
-          </div>
-        )}
+        <CurrencyProvider currency={currency}>
+          {activeTab === 'estimate' && <ClientEstimateTab data={estimate} />}
+          {activeTab === 'tz' && tz && <ClientTzTab tz={tz} />}
+          {activeTab === 'tz' && !tz && (
+            <p className="text-gray-500">Данные ТЗ недоступны.</p>
+          )}
+          {activeTab === 'receipts' && <ClientReceiptsTab data={receipts} />}
+          {activeTab === 'extra' && <ClientExtraWorksTab data={extraWorks} />}
+          {activeTab === 'acts' && <ClientActsTab data={acts} />}
+          {activeTab === 'finance' && finance && <ClientFinanceTab data={finance} />}
+          {activeTab === 'finance' && !finance && (
+            <p className="text-gray-500">Данные по финансам недоступны.</p>
+          )}
+          {activeTab === 'photos' && <ClientPhotosTab projectId={projectId} />}
+          {isPlaceholder && (
+            <div className="text-center text-gray-500 py-8">
+              <p className="text-lg">Скоро</p>
+            </div>
+          )}
+        </CurrencyProvider>
       </div>
     </div>
   );

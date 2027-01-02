@@ -6,7 +6,7 @@ import {
 
 export const mapFinanceRepositoryError = (error: unknown): string | null => {
   if (error instanceof MaterialsDepositInsufficientError)
-    return formatMaterialsDepositInsufficient(error.allocated);
+    return formatMaterialsDepositInsufficient(error.allocated, error.currency);
 
   if (error instanceof Error && error.message === MATERIALS_DEPOSIT_INSUFFICIENT)
     return formatMaterialsDepositInsufficient(0);

@@ -6,16 +6,19 @@ import { useEstimateDiscount } from '../hooks/useEstimateDiscount';
 import { useCollapsedSections } from '@/components/shared/hooks/useCollapsedSections';
 import { EstimateSection } from './estimateSection';
 import { AddSectionForm } from './addSectionForm';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { EstimateImportModal } from '@/components/estimate-import';
 import { useBudgetRefetch } from '@/components/client-card/context/budgetRefetchContext';
 import { usePdfDownload } from '@/components/shared/hooks/usePdfDownload';
+import type { TProjectCurrency } from '@/lib/currency';
 
 interface IEstimateTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const EstimateTab = ({ projectId }: IEstimateTabProps) => {
+  const formatMoney = useFormatMoney(2);
   const { 
     data, 
     loading, 

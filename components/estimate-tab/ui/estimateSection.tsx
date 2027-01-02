@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { IEstimateSectionWithItems } from '@/domain/estimates';
 import { EstimateItem } from './estimateItem';
 import { AddItemForm } from './addItemForm';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IEstimateSectionProps {
   section: IEstimateSectionWithItems;
@@ -45,6 +45,7 @@ export const EstimateSection = ({
   onDeleteItem,
   onToggleVisibility,
 }: IEstimateSectionProps) => {
+  const formatMoney = useFormatMoney(2);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(section.name);
   const [showAddItem, setShowAddItem] = useState(false);

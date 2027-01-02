@@ -1,8 +1,4 @@
-export const formatMoney = (amount: number): string => {
-  return new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+import { formatMoney as formatMoneyBase, type TProjectCurrency } from '@/lib/currency';
+
+export const formatMoney = (amount: number, currency: TProjectCurrency) =>
+  formatMoneyBase(amount, currency, 0);

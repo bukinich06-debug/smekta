@@ -1,11 +1,14 @@
+'use client';
+
 import type { ISaldoSummary } from '@/domain/saldo';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface ISaldoSummaryProps {
   summary: ISaldoSummary;
 }
 
 export const SaldoSummaryCards = ({ summary }: ISaldoSummaryProps) => {
+  const formatMoney = useFormatMoney(2);
   const pocketClass =
     summary.inPocket > 0 ? 'text-green-700' : summary.inPocket < 0 ? 'text-red-600' : 'text-gray-900';
   const marginClass =

@@ -2,6 +2,8 @@ import type { ICreateClientInput, IUpdateClientCardInput } from './types';
 
 const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+const isValidCurrency = (value: unknown) => value === 'BYN' || value === 'USD' || value === 'RUB';
+
 export const validateCreateClient = (input: ICreateClientInput): string[] => {
   const errors: string[] = [];
   const projectName = input.projectName?.trim() || '';
@@ -13,6 +15,8 @@ export const validateCreateClient = (input: ICreateClientInput): string[] => {
   if (projectName.length < 2) errors.push('Название проекта должно содержать минимум 2 символа');
 
   if (fullName.length < 2) errors.push('ФИО должно содержать минимум 2 символа');
+
+  if (!isValidCurrency(input.currency)) errors.push('Выберите валюту проекта');
 
   if (phone && phone.length < 10) errors.push('Телефон должен содержать минимум 10 символов');
 
@@ -31,6 +35,8 @@ export const validateUpdateClientCard = (input: IUpdateClientCardInput): string[
 
   if (!input.fullName || input.fullName.trim().length < 2)
     errors.push('ФИО должно содержать минимум 2 символа');
+
+  if (!isValidCurrency(input.currency)) errors.push('Выберите валюту проекта');
 
   if (phone && phone.length < 10) errors.push('Телефон должен содержать минимум 10 символов');
 

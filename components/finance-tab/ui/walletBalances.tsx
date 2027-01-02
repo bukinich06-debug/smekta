@@ -1,5 +1,7 @@
+'use client';
+
 import type { IProjectFinanceSummary } from '@/domain/finance';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IWalletBalancesProps {
   summary: IProjectFinanceSummary;
@@ -14,6 +16,7 @@ const WalletCard = ({
   balance: number;
   tone: 'blue' | 'emerald';
 }) => {
+  const formatMoney = useFormatMoney(2);
   const negative = balance < 0;
   const box =
     tone === 'blue'

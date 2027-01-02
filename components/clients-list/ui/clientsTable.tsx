@@ -87,20 +87,20 @@ export const ClientsTable = ({ items, hasFilters = false }: IClientsTableProps) 
                   {item.projectStatus ? <ProjectStatusBadge status={item.projectStatus} /> : '—'}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                  {formatMoney(item.estimateTotal)}
+                  {formatMoney(item.estimateTotal, item.currency || 'RUB')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                  {formatMoney(item.receivedTotal)}
+                  {formatMoney(item.receivedTotal, item.currency || 'RUB')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                  {formatMoney(item.masteredTotal)}
+                  {formatMoney(item.masteredTotal, item.currency || 'RUB')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right">
-                  {formatMoney(item.balanceOnHand)}
+                  {formatMoney(item.balanceOnHand, item.currency || 'RUB')}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
                   <span className={item.dueNow > 0 ? 'text-red-600 font-medium' : 'text-gray-900'}>
-                    {formatMoney(item.dueNow)}
+                    {formatMoney(item.dueNow, item.currency || 'RUB')}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

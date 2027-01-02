@@ -1,14 +1,16 @@
 import { redirect } from 'next/navigation';
-import type { ProjectStatus } from '@prisma/client';
+import type { ProjectCurrency, ProjectStatus } from '@prisma/client';
 import { AdminPageWrapper } from '@/components/admin-page-wrapper';
 import { AdminStats } from '@/components/admin-stats';
 import { getSession } from '@/services/auth/getSession';
 import { getAdminStats } from '@/services/stats/getAdminStats';
+import { isValidProjectCurrency } from '@/lib/currency';
 
 interface IPageProps {
   searchParams: Promise<{
     projectId?: string;
     status?: ProjectStatus;
+    currency?: string;
   }>;
 }
 
@@ -25,11 +27,13 @@ const AdminStatsPage = async ({ searchParams }: IPageProps) => {
   if (session.user.role !== 'ADMIN') redirect('/client');
 
   const params = await searchParams;
+  const currency = isValidProjectCurrency(params.currency) ? (params.currency as ProjectCurrency) : undefined;
 
   const result = await getAdminStats(
     {
       projectId: parseProjectId(params.projectId),
       status: params.status,
+      currency,
     },
     session.user.id
   );

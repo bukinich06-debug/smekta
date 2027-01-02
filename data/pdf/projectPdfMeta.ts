@@ -1,11 +1,13 @@
 import 'server-only';
 
+import type { ProjectCurrency } from '@prisma/client';
 import { dbClient } from '@/data/shared/dbClient';
 
 export interface IProjectPdfMeta {
   projectId: number;
   clientName: string;
   address: string | null;
+  currency: ProjectCurrency;
 }
 
 export const getProjectPdfMeta = async (projectId: number): Promise<IProjectPdfMeta | null> => {
@@ -14,6 +16,7 @@ export const getProjectPdfMeta = async (projectId: number): Promise<IProjectPdfM
     select: {
       id: true,
       address: true,
+      currency: true,
       client: { select: { fullName: true } },
     },
   });
@@ -24,5 +27,6 @@ export const getProjectPdfMeta = async (projectId: number): Promise<IProjectPdfM
     projectId: project.id,
     clientName: project.client.fullName,
     address: project.address || null,
+    currency: project.currency,
   };
 };

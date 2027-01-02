@@ -1,16 +1,14 @@
-export const formatMoney = (amount: number): string =>
-  new Intl.NumberFormat('ru-RU', {
-    style: 'currency',
-    currency: 'RUB',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+import {
+  formatMoney as formatMoneyBase,
+  formatMoneySigned as formatMoneySignedBase,
+  type TProjectCurrency,
+} from '@/lib/currency';
 
-export const formatMoneySigned = (amount: number): string => {
-  if (amount > 0) return `+${formatMoney(amount)}`;
-  if (amount < 0) return `−${formatMoney(Math.abs(amount))}`;
-  return formatMoney(0);
-};
+export const formatMoney = (amount: number, currency: TProjectCurrency) =>
+  formatMoneyBase(amount, currency, 0);
+
+export const formatMoneySigned = (amount: number, currency: TProjectCurrency) =>
+  formatMoneySignedBase(amount, currency, 0);
 
 export const formatMargin = (value: number | null): string => {
   if (value === null) return '—';

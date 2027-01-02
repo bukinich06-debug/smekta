@@ -1,5 +1,6 @@
 'use client';
 
+import type { TProjectCurrency } from '@/lib/currency';
 import { useSaldoTab } from '../hooks/useSaldoTab';
 import { MovementsList } from './movementsList';
 import { SaldoLinesTable } from './saldoLinesTable';
@@ -7,6 +8,7 @@ import { SaldoSummaryCards } from './saldoSummary';
 
 interface ISaldoTabProps {
   projectId: number;
+  currency: TProjectCurrency;
 }
 
 export const SaldoTab = ({ projectId }: ISaldoTabProps) => {

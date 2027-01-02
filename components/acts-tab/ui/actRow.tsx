@@ -7,7 +7,7 @@ import { getActStatusLabel } from '@/domain/acts';
 import type { ActStatus } from '@prisma/client';
 import { apiFetch } from '@/components/shared/api';
 import { formatDate } from '../helpers/formatDate';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 import { ActStatusBadge } from './actStatusBadge';
 import { ActHistory } from './actHistory';
 import { ActAttachments } from '../act-attachments';
@@ -55,6 +55,7 @@ export const ActRow = ({
   onReloadFiles,
   filesLoading = false,
 }: IActRowProps) => {
+  const formatMoney = useFormatMoney(2);
   const [expanded, setExpanded] = useState(false);
   const [statusDraft, setStatusDraft] = useState(act.status);
   const [loadingSeen, setLoadingSeen] = useState(false);

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { IEstimateItem } from '@/domain/estimates';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 interface IEstimateItemProps {
   item: IEstimateItem;
@@ -29,6 +29,7 @@ export const EstimateItem = ({
   onDelete,
   onToggleVisibility,
 }: IEstimateItemProps) => {
+  const formatMoney = useFormatMoney(2);
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({
     name: item.name,

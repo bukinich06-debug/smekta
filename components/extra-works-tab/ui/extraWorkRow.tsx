@@ -4,7 +4,7 @@ import type { ExtraWorkStatus } from '@prisma/client';
 import type { IExtraWork } from '@/domain/extra-works';
 import { getExtraWorkStatusLabel } from '@/domain/extra-works';
 import { formatDate } from '../helpers/formatDate';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 type TRowStatus = 'PENDING' | 'AGREED' | 'DONE';
 
@@ -41,6 +41,7 @@ export const ExtraWorkRow = ({
   onToggleVisibility,
   onToggleBudget,
 }: IExtraWorkRowProps) => {
+  const formatMoney = useFormatMoney(2);
   const rowClass = !work.isVisibleToClient && !readOnly
     ? 'border border-amber-200 bg-amber-50 rounded-lg p-4 mb-3'
     : 'border border-gray-200 rounded-lg p-4 mb-3';

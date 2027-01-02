@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { IExtraWork } from '@/domain/extra-works';
 import { toInputDate } from '../helpers/formatDate';
-import { formatMoney } from '../helpers/formatMoney';
+import { useFormatMoney } from '@/components/shared/currency';
 
 const calcLineAmount = (quantity: string, unitPrice: string) => Number(quantity) * Number(unitPrice);
 
@@ -36,6 +36,7 @@ const emptyValues: IExtraWorkFormValues = {
 };
 
 export const ExtraWorkForm = ({ initial, loading, onSubmit, onCancel, submitLabel }: IExtraWorkFormProps) => {
+  const formatMoney = useFormatMoney(2);
   const [values, setValues] = useState<IExtraWorkFormValues>(() => {
     if (!initial) return emptyValues;
 
